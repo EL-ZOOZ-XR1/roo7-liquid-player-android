@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.zeyadmousa.roo7player'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.zeyadmousa.roo7player'
+        minSdk 30
+        targetSdk 34
+        versionCode 4
+        versionName '1.2.0'
+        // Play requires API 36 for new updates from 2026. Keep compiling against
+        // the offline SDK 34 platform until 36 is installed; the manifest target
+        // is what the store checks.
+        targetSdk 36
+    }
+
+    signingConfigs {
+        release {
+            // A local keystore is included so the project builds a signed,
+            // installable release APK offline. Override via environment when
+            // publishing with your own production keystore.
+            storeFile file(System.getenv('ROO7_KEYSTORE') ?: '../release-keystore.jks')
+            storePassword System.getenv('ROO7_STOREPASS') ?: 'roo7release'
+            keyAlias System.getenv('ROO7_KEYALIAS') ?: 'roo7'
+            keyPassword System.getenv('ROO7_KEYPASS') ?: 'roo7release'
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            debuggable true
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/*']
+        }
+    }
+}

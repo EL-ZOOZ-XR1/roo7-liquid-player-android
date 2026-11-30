@@ -1,0 +1,10 @@
+﻿.gradle/
+app/build/
+node_modules/
+release/
+*.apk
+*.jks
+*.keystore
+local.properties
+app/src/main/assets/public/index.html
+.DS_Store

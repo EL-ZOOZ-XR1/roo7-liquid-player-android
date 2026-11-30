@@ -1,0 +1,56 @@
+{
+  "name": "roo7-audio-player",
+  "version": "1.0.0",
+  "description": "Roo7 Liquid Player - Offline Desktop Music Player by Zeyad Mousa",
+  "main": "dist-protected/bootstrap.js",
+  "author": "Zeyad Mousa",
+  "scripts": {
+    "protect": "node build-app.js",
+    "build:win": "node build-app.js && electron-builder --win --x64",
+    "build:app": "node build-app.js"
+  },
+  "dependencies": {
+    "bytenode": "^1.5.6"
+  },
+  "devDependencies": {
+    "@electron/fuses": "^1.8.0",
+    "@fortawesome/fontawesome-free": "^6.5.2",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "html-minifier-terser": "^7.2.0",
+    "javascript-obfuscator": "^4.1.1",
+    "tailwindcss": "^3.4.17"
+  },
+  "build": {
+    "appId": "com.zeyadmousa.roo7player",
+    "productName": "Roo7 Liquid Player",
+    "copyright": "Copyright 2026 Zeyad Mousa",
+    "asar": true,
+    "asarUnpack": ["**/*.node"],
+    "afterPack": "./after-pack-fuses.js",
+    "directories": { "output": "release" },
+    "files": ["dist-protected/**/*", "node_modules/bytenode/**/*", "package.json"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build-resources/icon.ico",
+      "artifactName": "Roo7-Liquid-Player-Setup-${version}.exe",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "include": "installer.nsh",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Roo7 Liquid Player"
+    },
+    "fileAssociations": [{
+      "ext": ["mp3", "wav", "flac", "ogg", "m4a", "aac"],
+      "name": "Roo7 Liquid Player Audio File",
+      "description": "Play with Roo7 Liquid Player",
+      "icon": "build-resources/icon.ico",
+      "role": "Viewer"
+    }]
+  }
+}

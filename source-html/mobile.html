@@ -1,0 +1,3525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#05050a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: filesystem:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: content:; media-src 'self' data: blob: content: file:; connect-src 'self' data: blob:;">
+<title>Roo7 Liquid Player</title>
+<style>
+:root{--wallblur:0px;--wallop:.92;--veil1:.35;--veil2:.62;--accent:#ffffff;--accent2:rgba(255,255,255,.68);--songaccent:#ffffff;--songglow:rgba(255,255,255,.42);--songrgb:255,255,255;--wallrgb:255,255,255;--wallpaper:none;--safe-bottom:env(safe-area-inset-bottom,0px);--safe-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;margin:0;background:#05050a}
+body{height:100%;margin:0;overflow:hidden;color:#fff;font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:var(--wallpaper);background-size:cover;background-position:center;opacity:var(--wallop);transition:opacity .25s}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 12% 0%,rgba(255,255,255,.055),transparent 42%),radial-gradient(circle at 88% 100%,rgba(255,255,255,.045),transparent 45%),linear-gradient(180deg,rgba(4,4,10,var(--veil1)),rgba(4,4,10,var(--veil2)));backdrop-filter:blur(var(--wallblur));-webkit-backdrop-filter:blur(var(--wallblur))}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+/* Native-feel touch: no browser rubber-banding, no text-selection callouts,
+   no double-tap zoom on controls. Inputs keep real text selection. */
+.main,.chips{overscroll-behavior:contain}
+button,.track,.chip,.pill,.icon-btn,.wide-card{touch-action:manipulation}
+body,button,.track,.chip,.pill,.icon-btn,.wide-card,.nav,.sheet,.sheet *,
+.mini,.mini *,header,.brand,.track-title,.track-sub,.section-head{ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sheet ::selection,.mini ::selection,.main ::selection,.nav ::selection{background:transparent;color:inherit}
+input,textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+.hidden{display:none!important}
+.app{height:100dvh;max-width:540px;margin:0 auto;display:flex;flex-direction:column;position:relative;z-index:2;contain:layout paint}
+.header{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:calc(10px + var(--safe-top)) 14px 6px}
+.brand{min-width:0;flex:1;display:flex;align-items:center;gap:8px}
+.roo7-font{font-family:'Rock Salt','Aref Ruqaa','Syne',Cairo,'Segoe UI',Tahoma,sans-serif}
+.logo-mark{width:27px;height:27px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 12px rgba(0,0,0,.35)}
+.logo-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.brand-name{font-size:15px;font-weight:900;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.15);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.icon-btn{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;color:rgba(255,255,255,.82);flex:0 0 auto;transition:transform .1s,background .12s,box-shadow .12s}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn:active{transform:scale(.9);background:rgba(255,255,255,.16);box-shadow:0 0 18px rgba(255,255,255,.3)}
+.main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 12px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.main::-webkit-scrollbar{display:none}
+/* Sticky head is frosted glass like the rest of the app, never a solid black band. */
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:8px 8px 10px;position:sticky;top:0;z-index:20;margin:0 -2px 2px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.055));border-bottom:1px solid rgba(255,255,255,.16);border-radius:0 0 16px 16px;box-shadow:0 8px 26px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%)}
+.section-head h1{margin:0;font-size:23px;font-weight:900;letter-spacing:-.02em}
+.section-head p{margin:3px 0 0;font-size:10.5px;color:rgba(255,255,255,.5)}
+.pl-detail-head{align-items:center;justify-content:flex-start;gap:10px}
+.pl-detail-head .grow{flex:1;min-width:0}
+.pl-detail-head h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-detail-actions{margin:0 0 10px}
+.head-actions{display:flex;gap:6px}
+.pill{border-radius:999px;padding:8px 12px;font-size:11px;font-weight:800;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);transition:transform .1s,box-shadow .12s,background .12s}
+.pill:active{transform:scale(.95);box-shadow:0 0 18px rgba(255,255,255,.3);background:rgba(255,255,255,.16)}
+.pill.accent{background:linear-gradient(120deg,rgba(255,255,255,.22),rgba(255,255,255,.22));border-color:rgba(255,255,255,.4);color:#ffffff}
+.search{margin:0 2px 9px;border-radius:15px;padding:0 12px;display:flex;align-items:center;gap:9px}
+.search svg{width:16px;height:16px;color:rgba(255,255,255,.55)}
+.search input{height:40px;flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:13px}
+.search input::placeholder{color:rgba(255,255,255,.35)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:0 2px 9px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:700;color:rgba(255,255,255,.62);background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);transition:transform .1s,box-shadow .12s}
+.chip svg{width:12px;height:12px}
+.chip.active{color:#060608;background:linear-gradient(120deg,var(--accent),var(--accent2));border-color:transparent}
+.chip:active{transform:scale(.96)}
+.track{display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;margin-bottom:6px;position:relative;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);contain:layout style paint}
+.track:active{transform:scale(.985);background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.4)}
+.track.active{background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(255,255,255,.1));border-color:rgba(255,255,255,.32)}
+.track.active .track-title{color:#ffffff}
+.art-wrap{position:relative;width:46px;height:46px;flex:0 0 auto}
+.art-wrap .art{width:100%;height:100%}
+.art{width:46px;height:46px;flex:0 0 auto;border-radius:12px;background-color:rgba(255,255,255,.08);background-size:cover;background-position:center;display:grid;place-items:center;color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.12)}
+.art svg{width:19px;height:19px}
+.track-info{flex:1;min-width:0}
+.track-title{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-sub{font-size:10.5px;color:rgba(255,255,255,.5);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Selection: a full-square tick over the artwork, never a small hidden ring. */
+.track.selectable .art{transition:transform .16s,border-color .16s,box-shadow .16s}
+.track.selected .art{border-color:#fff;transform:scale(1.04);box-shadow:0 0 0 2px rgba(255,255,255,.3),0 0 22px rgba(255,255,255,.5)}
+.check-full{position:absolute;inset:0;z-index:3;display:grid;place-items:center;border-radius:12px;background:rgba(4,4,10,.44);border:2px solid #fff;box-shadow:0 0 0 2px rgba(255,255,255,.28),0 0 22px rgba(255,255,255,.5),inset 0 1px 0 rgba(255,255,255,.3);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);color:#fff;pointer-events:none;animation:checkPop .16s ease both}
+.check-full svg{width:22px;height:22px;filter:drop-shadow(0 1px 4px #000)}
+@keyframes checkPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.track.selected .track-title{color:#fff;text-shadow:0 0 10px rgba(255,255,255,.55)}
+.fav{width:32px;height:32px}
+.fav svg{width:16px;height:16px}
+.fav.on{color:#fff}
+.load-more{width:100%;padding:12px;border-radius:14px;margin:6px 0 10px;font-size:11px;font-weight:800;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.empty{text-align:center;padding:44px 18px;color:rgba(255,255,255,.45)}
+.empty svg{width:40px;height:40px;opacity:.5;margin-bottom:10px}
+.empty h3{margin:0 0 6px;color:rgba(255,255,255,.75);font-size:14px}
+.empty p{margin:0;font-size:10.5px;line-height:1.6}
+.wide-card{width:100%;border-radius:17px;padding:13px;margin-bottom:8px;text-align:left;display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);transition:transform .1s,background .12s}
+.wide-card:active{transform:scale(.98);background:rgba(255,255,255,.12)}
+.wide-card .grow{flex:1;min-width:0}
+.wide-card .art{font-size:20px}
+.wide-card h3{margin:0;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wide-card p{margin:3px 0 0;font-size:10.5px;color:rgba(255,255,255,.5)}
+/* Mini player borrows its tint from the active wallpaper, so changing the
+   backdrop changes this bar too — same glass language, no new component. */
+.mini{flex:0 0 auto;margin:0 11px 6px;border-radius:18px;padding:7px 9px;display:flex;align-items:center;gap:8px;background:linear-gradient(145deg,rgba(var(--wallrgb),.24),rgba(var(--wallrgb),.08));border:1px solid rgba(var(--wallrgb),.34);box-shadow:0 12px 30px rgba(0,0,0,.42),0 0 22px rgba(var(--wallrgb),.18),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.mini .art{width:38px;height:38px;border-radius:10px}
+.mini-info{flex:1;min-width:0}
+.mini-info div:first-child{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-info div:last-child{font-size:10px;color:rgba(255,255,255,.5);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .icon-btn{width:32px;height:32px}
+.nav{flex:0 0 auto;padding:5px 8px calc(6px + var(--safe-bottom));background:rgba(5,5,12,.86);border-top:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.nav-tabs,.nav-select{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;animation:navSwap .14s ease}
+.nav button,.nav-select button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:42px;padding:6px 1px;border-radius:13px;color:rgba(255,255,255,.48);font-size:9px;font-weight:800;line-height:1.1;text-align:center;transition:color .12s,background .12s,transform .1s;border:0;background:none}
+.nav button svg,.nav-select button svg{width:19px;height:19px}
+.nav button:active,.nav-select button:active{transform:scale(.93)}
+.nav button.active,.nav-select button.active{color:var(--accent);background:rgba(255,255,255,.1)}
+.nav-select button.danger{color:#ff728d}
+/* Small glass counter that sits just above the nav while selecting. */
+.sel-counter{position:absolute;left:50%;bottom:calc(60px + var(--safe-bottom));transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;white-space:nowrap;font-size:10px;font-weight:800;color:rgba(255,255,255,.78);background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.055));border:1px solid rgba(255,255,255,.24);box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:counterIn .18s ease both}
+.sel-counter i{width:6px;height:6px;border-radius:50%;background:var(--songaccent);box-shadow:0 0 10px var(--songglow)}
+.sel-counter b{font-size:12px;color:#fff;font-variant-numeric:tabular-nums}
+.sel-counter .sel-add{margin-left:6px;padding:4px 11px;border-radius:999px;font-size:10px;font-weight:900;color:#060608;background:linear-gradient(120deg,#79e6b0,#3dd98a);border:0;box-shadow:0 0 14px rgba(121,230,176,.55);transition:transform .12s,box-shadow .12s,opacity .12s}
+.sel-counter .sel-add:active{transform:scale(.92);box-shadow:0 0 20px rgba(121,230,176,.8)}
+.sel-counter .sel-add.pulse{animation:selAddPulse .28s ease}
+@keyframes selAddPulse{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes counterIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes navSwap{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.sheet{position:fixed;inset:0;z-index:60;background:#05050b;display:flex;flex-direction:column;padding:calc(12px + var(--safe-top)) 18px calc(12px + var(--safe-bottom));max-width:540px;margin:0 auto;animation:sheetIn .34s cubic-bezier(.16,.84,.24,1);overflow:hidden;isolation:isolate}
+/* Two oversized copies of the cover drift on different clocks, like the PC
+   liquid backdrop. Only transform/opacity animate, so it stays GPU-cheap. */
+.sheet-bg{position:absolute;inset:-10%;z-index:-2;pointer-events:none;background-size:cover;background-position:center;opacity:0;filter:blur(var(--wallblur)) saturate(145%);transition:opacity .5s ease;will-change:transform,opacity;backface-visibility:hidden;transform:translate3d(0,0,0) scale(1.2)}
+#sheetBgA{animation:sheetWaveA 16s ease-in-out infinite}
+#sheetBgB{inset:-14%;filter:blur(var(--wallblur)) brightness(.8) saturate(165%);animation:sheetWaveB 22s ease-in-out infinite}
+/* Backdrop drift is independent of play/pause: no duration jump, no restart. */
+body.playing #sheetBgA{filter:blur(var(--wallblur)) saturate(165%)}
+body.playing #sheetBgB{filter:blur(var(--wallblur)) brightness(.9) saturate(185%)}
+#sheetBgA.active{opacity:.92}
+#sheetBgB.active{opacity:.7}
+@keyframes sheetWaveA{0%,100%{transform:translate3d(0,0,0) scale(1.2) rotate(0)}33%{transform:translate3d(6%,-5%,0) scale(1.3) rotate(5deg)}66%{transform:translate3d(-6%,5%,0) scale(1.24) rotate(-5deg)}}
+@keyframes sheetWaveB{0%,100%{transform:translate3d(0,0,0) scale(1.26) rotate(0)}50%{transform:translate3d(-8%,-6%,0) scale(1.4) rotate(-8deg)}}
+.sheet::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(4,4,10,.55),rgba(4,4,10,.78))}
+@keyframes sheetIn{from{transform:translateY(28px) scale(.985);opacity:0;filter:blur(3px)}to{transform:translateY(0) scale(1);opacity:1;filter:blur(0)}}
+.sheet.closing{animation:sheetOut .17s ease-in forwards}
+@keyframes sheetOut{from{transform:translateY(0) scale(1);opacity:1}to{transform:translateY(16px) scale(.99);opacity:0}}
+.sheet-top{display:grid;grid-template-columns:37px 1fr 34px;align-items:center;gap:6px;flex:0 0 auto}
+.sheet-context{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.sheet-context b{font-size:9px;letter-spacing:.3em;color:rgba(255,255,255,.9);font-weight:900;padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);box-shadow:0 0 20px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.16);text-shadow:0 0 14px rgba(255,255,255,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sheet-context span{font-size:9px;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.sheet-actions{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 5px;margin:4px 0 1px;flex:0 0 auto}
+.sheet-actions .icon-btn{width:38px;height:38px}
+.sheet-hero{flex:0 0 auto;text-align:center;margin-top:0}
+/* 3D Coverflow Carousel — built from scratch so it stays fully offline.
+   Bigger cards, nudged down, fill the top of the screen like the reference.
+   The same album cover is used on every card; only the active one is sharp. */
+.coverflow{position:relative;width:100%;height:320px;margin:22px auto 0;perspective:1000px;transform-style:preserve-3d;overflow:visible;touch-action:pan-y}
+.cf-card{--cf-art:none;position:absolute;left:50%;top:50%;width:196px;height:260px;margin:-130px 0 0 -98px;padding:0;border:1px solid rgba(255,255,255,.24);border-radius:26px;background:rgba(255,255,255,.04);transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,filter,opacity;transition:transform .42s cubic-bezier(.16,.84,.24,1),filter .42s ease,opacity .42s ease,border-color .42s ease,box-shadow .42s ease;cursor:pointer;color:#fff;touch-action:pan-y}
+.cf-bloom{position:absolute;inset:-18px;border-radius:40px;background-image:var(--cf-art);background-size:cover;background-position:center;filter:blur(30px) saturate(150%) brightness(1.08);opacity:0;pointer-events:none;z-index:-1;will-change:opacity,transform;transition:opacity .42s ease;transform:translateZ(-1px)}
+.cf-card[data-pos="0"] .cf-bloom{opacity:.82}
+.cf-face{position:absolute;inset:0;border-radius:21px;overflow:hidden;background-image:var(--cf-art);background-size:cover;background-position:center}
+.cf-face::after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.26),transparent 46%,rgba(0,0,0,.16))}
+/* The centre card is always the biggest: only pos 0 stays visible. The
+   neighbours stay in the DOM so a swipe can still animate the incoming
+   card, but they never render, matching the floating-card reference. */
+.cf-card[data-pos="0"]{transform:translate3d(0,30px,0) scale(1) rotateY(0deg);z-index:6;opacity:1;filter:none;border-color:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 50px 6px rgba(var(--songrgb),.22),inset 0 1px 0 rgba(255,255,255,.5)}
+.cf-card[data-pos="1"],.cf-card[data-pos="-1"],.cf-card[data-pos="2"],.cf-card[data-pos="-2"]{opacity:0;pointer-events:none;filter:none}
+.cf-card[data-pos="1"]{transform:translate3d(96px,24px,-14px) scale(.72) rotateY(-25deg);z-index:5}
+.cf-card[data-pos="-1"]{transform:translate3d(-96px,24px,-14px) scale(.72) rotateY(25deg);z-index:5}
+.cf-card[data-pos="2"]{transform:translate3d(162px,24px,-76px) scale(.56) rotateY(-34deg);z-index:3}
+.cf-card[data-pos="-2"]{transform:translate3d(-162px,24px,-76px) scale(.56) rotateY(34deg);z-index:3}
+.cf-card.is-empty{opacity:.12;filter:blur(3px);border-style:dashed;pointer-events:none;box-shadow:none}
+.cf-card:active{filter:brightness(.8)}
+/* Smooth fade/slide when the queue moves, instead of a hard rebuild. */
+.coverflow.swap-next{animation:cfSwapNext .34s cubic-bezier(.16,.84,.24,1)}
+.coverflow.swap-prev{animation:cfSwapPrev .34s cubic-bezier(.16,.84,.24,1)}
+@keyframes cfSwapNext{from{opacity:.3;transform:translateX(18px) scale(.975)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes cfSwapPrev{from{opacity:.3;transform:translateX(-18px) scale(.975)}to{opacity:1;transform:translateX(0) scale(1)}}
+.hero-title.swap{animation:titleSwap .32s ease}
+@keyframes titleSwap{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.hero-title{margin:0 0 4px;overflow:visible}
+.sheet-title.roo7-font{font-size:20px;line-height:1.6;padding:10px 0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 14px rgba(255,255,255,.5),0 2px 12px rgba(0,0,0,.95)}
+.sheet-artist{text-align:center;color:rgba(255,255,255,.72);font-size:13px;margin-top:6px}
+/* Mirrored spectrum from the Rainmeter "Simple Clean" visualiser: bright bars
+   above the centre line, dim short bars below it. Sits just above the seek bar. */
+.wave{height:28px;display:flex;align-items:flex-start;justify-content:center;gap:2px;margin:0 auto 6px;width:min(66%,200px);overflow:visible}
+.wave i{position:relative;display:block;width:2px;height:16px;flex:1 1 2px;max-width:3px;border-radius:2px;background:rgba(255,255,255,.92);box-shadow:0 0 8px rgba(255,255,255,.45);opacity:.95;transform:scaleY(var(--l,.08));transform-origin:bottom center;will-change:transform;backface-visibility:hidden}
+.wave i::after{content:"";position:absolute;left:0;top:100%;width:100%;height:9px;border-radius:2px;background:rgba(255,255,255,.26);transform:scaleY(calc(var(--l,.08) * .62));transform-origin:top center}
+.sheet-bottom{margin-top:auto;flex:0 0 auto;padding-top:4px}
+.progress-wrap{margin-top:2px}
+input[type=range]{width:100%;height:5px;appearance:none;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--accent2));outline:0}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.7)}
+.times{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.45);margin-top:6px;font-variant-numeric:tabular-nums}
+.controls{display:flex;align-items:center;justify-content:space-between;margin:4px 4px 0}
+.controls .icon-btn{width:45px;height:45px;border-radius:14px;color:#fff;background:transparent;box-shadow:none}
+.controls .icon-btn.mode-on{color:var(--songaccent);background:rgba(255,255,255,.09);box-shadow:0 0 18px var(--songglow),inset 0 0 8px var(--songglow)}
+#repeatBtn{position:relative}
+#repeatBtn.mode-one::after{content:'1';position:absolute;top:1px;right:2px;font-size:9px;font-weight:900;color:#fff;text-shadow:0 0 8px #fff,0 0 14px var(--songglow)}
+.controls .main-play{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--songaccent),#fff);color:#060608;box-shadow:0 0 26px var(--songglow)}
+.controls .main-play svg{width:26px;height:26px}
+.sheet-foot{display:flex;justify-content:space-between;width:100%;gap:9px;padding:4px 4px 0}
+.sheet-foot button{font-size:11px;font-weight:800;padding:10px 13px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.sheet-foot button:active{transform:scale(.95);background:rgba(255,255,255,.14)}
+.vol-panel{position:fixed;z-index:95;right:calc(10px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);width:60px;padding:11px 8px;border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.vol-panel button{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:19px;font-weight:900;background:rgba(255,255,255,.08)}
+.vol-panel button:active{background:rgba(255,255,255,.2)}
+.vol-track{width:10px;height:132px;border-radius:9px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.16);position:relative;overflow:hidden;touch-action:none;cursor:pointer}
+.vol-fill{position:absolute;left:0;right:0;bottom:0;height:50%;border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.55))}
+.vol-num{font-size:10px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(2,2,8,.7);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;max-width:540px;margin:0 auto}
+.modal:not(.hidden){animation:modalIn .2s ease both}
+.modal-card{width:100%;max-width:380px;border-radius:22px;padding:18px;animation:cardIn .24s cubic-bezier(.16,.84,.24,1) both}
+@keyframes modalIn{from{opacity:0}to{opacity:1}}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.965)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes glowOnce{0%{box-shadow:0 0 0 rgba(255,255,255,0)}38%{box-shadow:0 0 18px 5px rgba(255,255,255,.5),inset 0 0 9px rgba(255,255,255,.32)}100%{box-shadow:0 0 0 rgba(255,255,255,0)}}
+.glow-once{animation:glowOnce .22s ease-out}
+.modal-card h3{margin:0 0 6px;font-size:15px;font-weight:900}
+.modal-card p{margin:0 0 12px;font-size:10.5px;color:rgba(255,255,255,.55);line-height:1.5}
+.modal-card input,.modal-card textarea{width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);padding:10px;outline:0;margin-bottom:9px;font:inherit}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.modal-actions button{padding:10px 14px;border-radius:12px;font-size:11px;font-weight:800;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.modal-actions button.primary{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#060608;border-color:transparent}
+.list-options{display:flex;flex-direction:column;gap:7px}
+.list-options button{text-align:left;padding:12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:700}
+.list-options button.danger{color:#ff9db1}
+.list-options button[hidden]{display:none}
+.picker-new{display:flex;gap:8px;margin-top:11px}
+.picker-new input{flex:1;min-width:0;margin:0}
+.picker-new button{white-space:nowrap}
+.rename-preview{width:76px;height:76px;border-radius:20px;margin:0 auto 12px;background-color:rgba(255,255,255,.08);background-size:cover;background-position:center;border:1px solid rgba(255,255,255,.2);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.rename-actions{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.rename-actions button{font-size:11px;font-weight:800;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.pl-preview{width:76px;height:76px;border-radius:20px;margin:0 auto 10px;display:grid;place-items:center;background:rgba(255,255,255,.08);background-size:cover;background-position:center;border:1px solid rgba(255,255,255,.2);box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:30px}
+.pl-colors{display:flex;gap:8px;justify-content:center;margin:2px 0 12px}
+.pl-color{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0}
+.pl-color.active{border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.55)}
+.pl-emoji{text-align:center;margin-bottom:9px}
+.setting-row{display:flex;align-items:center;gap:10px;padding:11px;border-radius:15px;margin-bottom:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.setting-row .grow{flex:1;min-width:0}
+.setting-row h4{margin:0;font-size:12px;font-weight:800}
+.setting-row p{margin:3px 0 0;font-size:10px;color:rgba(255,255,255,.45)}
+.setting-row input[type=range]{width:112px}
+.toggle{width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.14);position:relative;flex:0 0 auto;transition:background .15s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.toggle.on{background:linear-gradient(120deg,var(--accent),var(--accent2))}
+.toggle.on::after{left:21px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}
+.preset{position:relative;height:68px;border-radius:14px;background-size:cover;background-position:center;border:1px solid rgba(255,255,255,.2);display:flex;align-items:flex-end;padding:5px;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s}
+.preset span{position:relative;width:100%;text-align:left;font-size:8px;font-weight:900;color:#fff;text-shadow:0 1px 6px #000;background:linear-gradient(0deg,rgba(0,0,0,.72),transparent);padding:8px 3px 2px;border-radius:8px}
+.preset.active{border:2px solid var(--accent);box-shadow:0 0 18px rgba(255,255,255,.45);transform:translateY(-1px)}
+.preset.active::after{content:'✓';position:absolute;top:5px;right:6px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#08080c;font-size:11px;font-weight:900;box-shadow:0 0 12px rgba(255,255,255,.6)}
+.eq-presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.eq-presets button{font-size:10px;font-weight:800;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.72)}
+.eq-presets button.active{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.45);color:#fff;box-shadow:0 0 14px rgba(255,255,255,.22)}
+.eq-presets button{transition:transform .12s,box-shadow .12s,background .12s}
+.eq-presets button:active{transform:scale(.92)}
+.eq-presets button.pulse{animation:eqPulse .32s ease}
+@keyframes eqPulse{0%{transform:scale(1);box-shadow:0 0 0 rgba(255,255,255,0)}45%{transform:scale(1.12);box-shadow:0 0 18px rgba(255,255,255,.55)}100%{transform:scale(1);box-shadow:0 0 14px rgba(255,255,255,.22)}}
+.eq-grid{display:flex;flex-direction:column;gap:10px;margin:4px 0 12px}
+.eq-row{display:grid;grid-template-columns:44px 1fr 34px;align-items:center;gap:9px}
+.eq-row label{font-size:10px;font-weight:800;color:rgba(255,255,255,.62)}
+.eq-row input[type=range]{height:4px}
+.eq-row output{font-size:9px;text-align:right;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
+.eq-note{font-size:9px;color:rgba(255,255,255,.4);line-height:1.5;margin:0 0 8px}
+/* Nested folder browsing: subfolder cards above the songs of the open folder. */
+.folder-kids{display:flex;flex-direction:column;gap:0;margin:0 0 4px}
+.folder-kids .wide-card{margin-bottom:6px}
+.folder-crumb{font-size:9px;color:rgba(255,255,255,.42);margin:0 4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Theme controls */
+.seg{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);flex:0 0 auto}
+.seg button{padding:7px 10px;border-radius:999px;font-size:10px;font-weight:800;color:rgba(255,255,255,.62)}
+.seg button.active{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#08080c}
+.inline-input{width:104px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);padding:7px 9px;font-size:11px;outline:0;min-width:0}
+.stat-value{font-size:12px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Background crop sheet */
+.crop-stage{position:relative;width:100%;aspect-ratio:9/16;max-height:44vh;border-radius:16px;overflow:hidden;background:#0a0a10;border:1px solid rgba(255,255,255,.18);margin:2px 0 10px;touch-action:none;cursor:grab}
+.crop-stage:active{cursor:grabbing}
+.crop-stage img{position:absolute;left:50%;top:50%;max-width:none;transform:translate(-50%,-50%);transform-origin:center;user-select:none;-webkit-user-drag:none;pointer-events:none;will-change:left,top,width,height}
+.crop-hint{font-size:9px;color:rgba(255,255,255,.42);margin:0 0 8px;line-height:1.5}
+.crop-card{max-width:340px}
+.splash{position:fixed;inset:0;z-index:120;max-width:540px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.08),transparent 38%),radial-gradient(circle at 50% 60%,rgba(255,255,255,.05),transparent 42%),#05050a;transition:opacity .3s,transform .3s}
+.splash.done{opacity:0;transform:scale(1.03);pointer-events:none}
+.splash-mark{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);box-shadow:0 0 34px rgba(255,255,255,.2)}
+.splash-mark img{width:88%;height:88%;object-fit:contain;display:block}
+.splash-name{margin-top:16px;font-size:20px;font-weight:900;letter-spacing:.08em;text-transform:capitalize}
+.splash-sub{margin-top:6px;font-size:9px;letter-spacing:.32em;color:rgba(255,255,255,.5);font-weight:800}
+.splash-dev{margin-top:26px;font-size:8px;letter-spacing:.26em;color:rgba(255,255,255,.3);font-weight:700}
+.toast{position:fixed;z-index:110;left:50%;bottom:calc(88px + var(--safe-bottom));transform:translateX(-50%);max-width:88%;padding:10px 15px;border-radius:999px;background:rgba(10,10,20,.94);border:1px solid rgba(255,255,255,.15);font-size:11px;font-weight:700;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+/* ---------- Light theme ----------
+   Same glass language, inverted ink. Every surface that hard-codes white in
+   the dark theme gets a paired light rule here, so switching is instant. */
+html[data-theme="light"]{--accent:#1b1a22;--accent2:rgba(27,26,34,.66);background:#f2efe9}
+html[data-theme="light"] body{color:#16151c}
+html[data-theme="light"] body::after{background:radial-gradient(circle at 12% 0%,rgba(255,255,255,.5),transparent 42%),radial-gradient(circle at 88% 100%,rgba(255,255,255,.4),transparent 45%),linear-gradient(180deg,rgba(247,244,238,var(--veil1)),rgba(247,244,238,var(--veil2)))}
+html[data-theme="light"] .glass{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.62));border-color:rgba(20,18,28,.12);box-shadow:0 8px 24px rgba(60,50,30,.12),inset 0 1px 0 #fff}
+html[data-theme="light"] .brand-name{text-shadow:0 1px 0 #fff;color:#16151c}
+html[data-theme="light"] .logo-mark{background:rgba(20,18,28,.06);border-color:rgba(20,18,28,.12);box-shadow:inset 0 1px 0 #fff,0 3px 12px rgba(60,50,30,.12)}
+html[data-theme="light"] .icon-btn{color:rgba(20,18,28,.72)}
+html[data-theme="light"] .icon-btn:active{background:rgba(20,18,28,.08);box-shadow:0 0 18px rgba(20,18,28,.16)}
+html[data-theme="light"] .section-head{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.74));border-bottom-color:rgba(20,18,28,.1);box-shadow:0 8px 26px rgba(60,50,30,.12),inset 0 1px 0 #fff}
+html[data-theme="light"] .section-head p{color:rgba(20,18,28,.5)}
+html[data-theme="light"] .pill{background:rgba(20,18,28,.06);border-color:rgba(20,18,28,.12);color:#16151c}
+html[data-theme="light"] .pill.accent{background:linear-gradient(120deg,#1b1a22,#4a4854);border-color:transparent;color:#fff}
+html[data-theme="light"] .search input{color:#16151c}
+html[data-theme="light"] .search input::placeholder{color:rgba(20,18,28,.35)}
+html[data-theme="light"] .chip{color:rgba(20,18,28,.6);background:rgba(20,18,28,.05);border-color:rgba(20,18,28,.09)}
+html[data-theme="light"] .chip.active{color:#fff;background:linear-gradient(120deg,#1b1a22,#4a4854);border-color:transparent}
+html[data-theme="light"] .track{background:rgba(255,255,255,.56);border-color:rgba(20,18,28,.08)}
+html[data-theme="light"] .track:active{background:rgba(20,18,28,.08);border-color:rgba(20,18,28,.22)}
+html[data-theme="light"] .track.active{background:linear-gradient(120deg,rgba(20,18,28,.1),rgba(20,18,28,.045));border-color:rgba(20,18,28,.26)}
+html[data-theme="light"] .track.active .track-title{color:#0e0d13}
+html[data-theme="light"] .track-sub{color:rgba(20,18,28,.5)}
+html[data-theme="light"] .art{background-color:rgba(20,18,28,.06);border-color:rgba(20,18,28,.12);color:rgba(20,18,28,.55)}
+html[data-theme="light"] .wide-card{background:rgba(255,255,255,.56);border-color:rgba(20,18,28,.08)}
+html[data-theme="light"] .wide-card:active{background:rgba(20,18,28,.08)}
+html[data-theme="light"] .wide-card p{color:rgba(20,18,28,.5)}
+html[data-theme="light"] .mini{background:linear-gradient(145deg,rgba(var(--wallrgb),.52),rgba(var(--wallrgb),.22));border-color:rgba(var(--wallrgb),.6);box-shadow:0 12px 30px rgba(60,50,30,.18),0 0 22px rgba(var(--wallrgb),.3),inset 0 1px 0 #fff}
+html[data-theme="light"] .mini-info div:last-child{color:rgba(20,18,28,.5)}
+html[data-theme="light"] .nav{background:rgba(250,248,243,.9);border-top-color:rgba(20,18,28,.1)}
+html[data-theme="light"] .nav button,html[data-theme="light"] .nav-select button{color:rgba(20,18,28,.46)}
+html[data-theme="light"] .nav button.active,html[data-theme="light"] .nav-select button.active{color:#111;background:rgba(20,18,28,.08)}
+html[data-theme="light"] .nav-select button.danger{color:#c33a5c}
+html[data-theme="light"] .sel-counter{color:rgba(20,18,28,.75);background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(255,255,255,.7));border-color:rgba(20,18,28,.16);box-shadow:0 8px 24px rgba(60,50,30,.18),inset 0 1px 0 #fff}
+html[data-theme="light"] .sel-counter b{color:#111}
+html[data-theme="light"] .sheet{background:#f7f4ee}
+html[data-theme="light"] .sheet::after{background:linear-gradient(180deg,rgba(247,244,238,.44),rgba(247,244,238,.86))}
+html[data-theme="light"] #sheetBgA.active{opacity:.5}
+html[data-theme="light"] #sheetBgB.active{opacity:.36}
+html[data-theme="light"] .sheet-context b{color:rgba(20,18,28,.86);background:rgba(255,255,255,.62);border-color:rgba(20,18,28,.12);box-shadow:0 0 20px rgba(20,18,28,.08),inset 0 1px 0 #fff;text-shadow:none}
+html[data-theme="light"] .sheet-context span{color:rgba(20,18,28,.5)}
+html[data-theme="light"] .sheet-title.roo7-font{text-shadow:0 1px 10px rgba(255,255,255,.85)}
+html[data-theme="light"] .sheet-artist{color:rgba(20,18,28,.66)}
+html[data-theme="light"] .cf-card{border-color:rgba(20,18,28,.24);background:rgba(255,255,255,.3)}
+html[data-theme="light"] .cf-card[data-pos="0"]{border-color:#1b1a22;box-shadow:0 0 0 1px rgba(20,18,28,.18),0 0 50px 6px rgba(var(--songrgb),.18),inset 0 1px 0 #fff}
+html[data-theme="light"] .cf-card.is-empty{border-color:rgba(20,18,28,.2)}
+html[data-theme="light"] .wave i{background:rgba(20,18,28,.7);box-shadow:0 0 8px rgba(20,18,28,.22)}
+html[data-theme="light"] .wave i::after{background:rgba(20,18,28,.18)}
+html[data-theme="light"] .times{color:rgba(20,18,28,.5)}
+html[data-theme="light"] .controls .icon-btn{color:#17161d}
+html[data-theme="light"] .controls .icon-btn.mode-on{color:#111;background:rgba(20,18,28,.08);box-shadow:0 0 18px var(--songglow),inset 0 0 8px var(--songglow)}
+html[data-theme="light"] .controls .main-play{background:linear-gradient(135deg,#1d1c26,#4a4854);color:#fff;box-shadow:0 0 26px var(--songglow)}
+html[data-theme="light"] .sheet-foot button{background:rgba(255,255,255,.62);border-color:rgba(20,18,28,.1);color:#16151c}
+html[data-theme="light"] .sheet-foot button:active{background:rgba(20,18,28,.08)}
+html[data-theme="light"] .vol-panel{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.62));border-color:rgba(20,18,28,.14);box-shadow:0 12px 34px rgba(60,50,30,.2),inset 0 1px 0 #fff}
+html[data-theme="light"] .vol-panel button{background:rgba(20,18,28,.06);color:#16151c}
+html[data-theme="light"] .vol-panel button:active{background:rgba(20,18,28,.14)}
+html[data-theme="light"] .vol-track{background:rgba(20,18,28,.12);border-color:rgba(20,18,28,.14)}
+html[data-theme="light"] .vol-fill{background:linear-gradient(180deg,#1d1c26,#5a5866)}
+html[data-theme="light"] .vol-num{color:#16151c}
+html[data-theme="light"] .modal{background:rgba(245,242,236,.72)}
+html[data-theme="light"] .modal-card h3,html[data-theme="light"] .setting-row h4{color:#16151c}
+html[data-theme="light"] .modal-card p,html[data-theme="light"] .setting-row p{color:rgba(20,18,28,.54)}
+html[data-theme="light"] .modal-card input,html[data-theme="light"] .modal-card textarea{background:rgba(255,255,255,.72);border-color:rgba(20,18,28,.14);color:#16151c}
+html[data-theme="light"] .modal-card input::placeholder,html[data-theme="light"] .modal-card textarea::placeholder{color:rgba(20,18,28,.35)}
+html[data-theme="light"] .modal-actions button{background:rgba(20,18,28,.05);border-color:rgba(20,18,28,.1);color:#16151c}
+html[data-theme="light"] .modal-actions button.primary{background:linear-gradient(120deg,#1b1a22,#4a4854);color:#fff}
+html[data-theme="light"] .list-options button{background:rgba(20,18,28,.05);border-color:rgba(20,18,28,.1);color:#16151c}
+html[data-theme="light"] .list-options button.danger{color:#b8324f}
+html[data-theme="light"] .setting-row{background:rgba(255,255,255,.56);border-color:rgba(20,18,28,.08)}
+html[data-theme="light"] .inline-input{background:rgba(255,255,255,.72);border-color:rgba(20,18,28,.14);color:#16151c}
+html[data-theme="light"] .stat-value{color:#111}
+html[data-theme="light"] .toggle{background:rgba(20,18,28,.16)}
+html[data-theme="light"] .toggle.on{background:linear-gradient(120deg,#1b1a22,#4a4854)}
+html[data-theme="light"] .preset.active{border-color:#1b1a22;box-shadow:0 0 18px rgba(20,18,28,.25)}
+html[data-theme="light"] .eq-presets button{background:rgba(20,18,28,.05);border-color:rgba(20,18,28,.12);color:rgba(20,18,28,.68)}
+html[data-theme="light"] .eq-presets button.active{background:rgba(20,18,28,.14);border-color:rgba(20,18,28,.3);color:#111;box-shadow:0 0 14px rgba(20,18,28,.12)}
+html[data-theme="light"] .eq-row label{color:rgba(20,18,28,.6)}
+html[data-theme="light"] .eq-row output{color:rgba(20,18,28,.7)}
+html[data-theme="light"] .eq-note,html[data-theme="light"] .crop-hint{color:rgba(20,18,28,.45)}
+html[data-theme="light"] .crop-stage{background:#e9e5dd;border-color:rgba(20,18,28,.16)}
+html[data-theme="light"] .splash{background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.8),transparent 38%),radial-gradient(circle at 50% 60%,rgba(255,255,255,.6),transparent 42%),#f5f2ec}
+html[data-theme="light"] .splash-mark{background:rgba(255,255,255,.7);border-color:rgba(20,18,28,.12);box-shadow:0 0 34px rgba(20,18,28,.1)}
+html[data-theme="light"] .splash-name{color:#16151c}
+html[data-theme="light"] .splash-sub,html[data-theme="light"] .splash-dev{color:rgba(20,18,28,.45)}
+html[data-theme="light"] .toast{background:rgba(24,22,30,.94);border-color:rgba(255,255,255,.14);color:#fff}
+html[data-theme="light"] .load-more{background:rgba(20,18,28,.05);border-color:rgba(20,18,28,.1);color:#16151c}
+html[data-theme="light"] .empty{color:rgba(20,18,28,.45)}
+html[data-theme="light"] .empty h3{color:rgba(20,18,28,.72)}
+html[data-theme="light"] .folder-crumb{color:rgba(20,18,28,.45)}
+html[data-theme="light"] .rename-actions button{background:rgba(20,18,28,.05);border-color:rgba(20,18,28,.1);color:#16151c}
+html[data-theme="light"] .check-full{background:rgba(250,248,243,.5);border-color:#111;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 22px rgba(20,18,28,.3),inset 0 1px 0 #fff;color:#111}
+html[data-theme="light"] input[type=range]{background:linear-gradient(90deg,#1b1a22,#5a5866)}
+html[data-theme="light"] .preset span{text-shadow:0 1px 6px #000}
+html[data-theme="light"] .seg{background:rgba(20,18,28,.06);border-color:rgba(20,18,28,.12)}
+html[data-theme="light"] .seg button{color:rgba(20,18,28,.58)}
+html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1b1a22,#4a4854);color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand"><span class="logo-mark" id="headerMark"></span><span class="brand-name roo7-font">Roo7</span></div>
+    <button class="icon-btn glass" data-icon="search" id="searchToggle" aria-label="Search"></button>
+    <button class="icon-btn glass" data-icon="info" id="aboutBtn" aria-label="About"></button>
+  </header>
+  <div class="search glass hidden" id="searchWrap">
+    <span data-icon="search"></span>
+    <input id="searchInput" placeholder="Search song titles…" autocomplete="off">
+  </div>
+  <main class="main" id="main">
+    <section id="tabMusic">
+      <div class="section-head">
+        <div><h1 id="viewTitle">Musics</h1><p id="countLabel">Scanning your library…</p></div>
+        <div class="head-actions">
+          <button class="pill hidden" id="folderAddBtn">Add to playlist</button>
+
+        </div>
+      </div>
+      <div class="chips" id="filterChips"></div>
+      <div id="folderChildren"></div>
+      <div id="trackList"></div>
+    </section>
+
+    <section id="tabPlaylists" class="hidden">
+      <div id="playlistHome">
+        <div class="section-head"><div><h1>Playlists</h1><p>Your hand-picked collections</p></div></div>
+        <button class="wide-card" id="newPlaylistBtn">
+          <span class="art" data-icon="plus"></span>
+          <span class="grow"><h3>New playlist</h3><p>Build a custom mix from your songs</p></span>
+          <span data-icon="chevron"></span>
+        </button>
+        <div id="playlistList"></div>
+      </div>
+      <div id="playlistDetail" class="hidden">
+        <div class="section-head pl-detail-head">
+          <button class="icon-btn" id="plDetailBack" data-icon="back"></button>
+          <div class="grow"><h1 id="plDetailTitle">—</h1><p id="plDetailCount"></p></div>
+
+        </div>
+        <div class="pl-detail-actions" id="plDetailAddWrap">
+          <button class="chip accent" id="plDetailAddBtn">+ Add songs</button>
+        </div>
+        <div id="plTrackList"></div>
+      </div>
+    </section>
+
+    <section id="tabFolders" class="hidden">
+      <div class="section-head"><div><h1>Folders</h1><p id="folderCount">Songs grouped by folder</p></div></div>
+      <div id="folderList"></div>
+    </section>
+
+    <section id="tabSettings" class="hidden">
+      <div class="section-head"><div><h1>Settings</h1><p>Make it feel like yours</p></div></div>
+      <div class="setting-row" id="themeRow"><span class="art" data-icon="theme"></span><div class="grow"><h4>Appearance</h4><p id="themeModeLabel">Dark</p></div><div class="seg" id="themeSeg"><button data-theme="dark" class="active">Dark</button><button data-theme="light">Light</button></div></div>
+      <div class="setting-row"><span class="art" data-icon="image"></span><div class="grow"><h4>Backdrop</h4><p>Choose one of the Roo7 presets</p></div></div>
+      <div class="presets" id="presets"></div>
+      <div class="setting-row"><span class="art" data-icon="blur"></span><div class="grow"><h4>Background opacity</h4><p id="wallOpacityLabel">92%</p></div><input id="wallOpacity" type="range" min="20" max="100" value="92"></div>
+      <div class="setting-row"><span class="art" data-icon="blur"></span><div class="grow"><h4>Glass blur</h4><p id="blurLabel">10 px</p></div><input id="blurSlider" type="range" min="0" max="24" value="10"></div>
+      <div class="setting-row"><span class="art" data-icon="settings"></span><div class="grow"><h4>UI size</h4><p id="uiScaleLabel">100%</p></div><input id="uiScaleSlider" type="range" min="80" max="130" value="100"></div>
+      <div class="setting-row"><span class="art" data-icon="crossfade"></span><div class="grow"><h4>Crossfade</h4><p id="crossLabel">3 seconds</p></div><input id="crossSlider" type="range" min="0" max="12" value="3"></div>
+      <div class="setting-row" id="eqRow"><span class="art" data-icon="wave"></span><div class="grow"><h4>Equalizer</h4><p>5 bands + 200% clean boost</p></div><span data-icon="chevron"></span></div>
+      <div class="setting-row" id="autoWallRow"><span class="art" data-icon="sparkle"></span><div class="grow"><h4>Auto backdrop</h4><p>Follow the current song's cover</p></div><div class="toggle" id="autoWallToggle"></div></div>
+      <div class="setting-row" id="customWallRow"><span class="art" data-icon="image"></span><div class="grow"><h4>Theme background</h4><p id="customWallLabel">Use your own image</p></div><button class="pill" id="customWallBtn">Choose</button><button class="pill hidden" id="customCropBtn">Crop</button><button class="pill hidden" id="customWallClear">Clear</button></div>
+      <div class="setting-row" id="playTimeRow"><span class="art" data-icon="clock"></span><div class="grow"><h4>Play time</h4><p>Total time you have listened in Roo7</p></div><b class="stat-value" id="playTimeLabel">0 min</b></div>
+      <div class="setting-row" id="rescanRow"><span class="art" data-icon="scan"></span><div class="grow"><h4>Scan phone music</h4><p>Songs only — voice notes are skipped</p></div><span data-icon="chevron"></span></div>
+      <div class="setting-row" id="notificationRow"><span class="art" data-icon="bell"></span><div class="grow"><h4>Playback notification</h4><p>Open Roo7's notification settings (MIUI / lock screen)</p></div><span data-icon="chevron"></span></div>
+      <div class="setting-row" id="aboutRow"><span class="art" data-icon="info"></span><div class="grow"><h4>About Roo7</h4><p>Version, developer and offline mode</p></div><span data-icon="chevron"></span></div>
+    </section>
+  </main>
+
+  <div class="mini hidden" id="mini">
+    <div class="art" id="miniArt" data-icon="music"></div>
+    <div class="mini-info"><div id="miniTitle">—</div><div id="miniArtist">—</div></div>
+    <button class="icon-btn" id="miniPlay" data-icon="play"></button>
+    <button class="icon-btn" id="miniNext" data-icon="next"></button>
+  </div>
+
+  <div class="sel-counter hidden" id="selCounter" role="status"><i></i><b id="selCount">0</b><span id="selCountLabel">songs selected</span><button class="sel-add hidden" id="selAddBtn">Add</button></div>
+  <nav class="nav" id="nav">
+    <div class="nav-tabs" id="navTabs">
+      <button data-tab="music" class="active"><span data-icon="music"></span>Musics</button>
+      <button data-tab="playlists"><span data-icon="list"></span>Playlists</button>
+      <button data-tab="folders"><span data-icon="folder"></span>Folders</button>
+      <button data-tab="settings"><span data-icon="settings"></span>Settings</button>
+    </div>
+    <div class="nav-select hidden" id="navSelect">
+      <button data-sel="all"><span data-icon="selectAll"></span>Select all</button>
+      <button data-sel="playlist"><span data-icon="playlistAdd"></span>Add to playlist</button>
+      <button data-sel="delete"><span data-icon="trash"></span>Remove this song</button>
+      <button data-sel="cancel"><span data-icon="close"></span>Cancel</button>
+    </div>
+  </nav>
+</div>
+
+<div class="sheet hidden" id="playerSheet">
+  <div class="sheet-bg active" id="sheetBgA"></div>
+  <div class="sheet-bg" id="sheetBgB"></div>
+  <div class="sheet-top">
+    <button class="icon-btn" id="closePlayer" data-icon="down"></button>
+    <div class="sheet-context"><b>NOW PLAYING</b><span id="sheetFolder">Phone Music</span></div>
+    <button class="icon-btn" id="sheetWallBtn" data-icon="sparkle" title="Use this cover as backdrop"></button>
+  </div>
+  <div class="sheet-hero">
+    <div class="coverflow" id="queueStrip"></div>
+  </div>
+  <div class="sheet-bottom">
+    <div class="hero-title">
+      <div class="sheet-title roo7-font" id="sheetTitle">—</div>
+      <div class="sheet-artist" id="sheetArtist">—</div>
+    </div>
+    <div class="wave" id="wave"></div>
+    <div class="progress-wrap">
+      <input id="seek" type="range" min="0" max="1000" value="0">
+      <div class="times"><span id="curTime">0:00</span><span id="durTime">0:00</span></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="icon-btn" id="sheetEqBtn" data-icon="wave" title="Equalizer"></button>
+      <button class="icon-btn" id="sheetFav" data-icon="heart" title="Favourite"></button>
+    </div>
+    <div class="controls">
+      <button class="icon-btn" id="shuffleBtn" data-icon="shuffle"></button>
+      <button class="icon-btn" id="prevBtn" data-icon="prev"></button>
+      <button class="icon-btn main-play" id="playBtn" data-icon="play"></button>
+      <button class="icon-btn" id="nextBtn" data-icon="next"></button>
+      <button class="icon-btn" id="repeatBtn" data-icon="repeat"></button>
+    </div>
+    <div class="sheet-foot">
+      <button id="lyricsBtn">Lyrics</button>
+      <button id="addToPlaylistBtn">Add to playlist</button>
+    </div>
+  </div>
+</div>
+
+<div class="vol-panel hidden" id="volPanel">
+  <button id="volUp" aria-label="Volume up">+</button>
+  <div class="vol-track"><div class="vol-fill" id="volFill"></div></div>
+  <button id="volDown" aria-label="Volume down">−</button>
+  <div class="vol-num" id="volNum">100%</div>
+</div>
+
+<div class="modal hidden" id="lyricsModal">
+  <div class="modal-card glass">
+    <h3 id="lyricsTitle">Lyrics</h3>
+    <p>Saved on this device only.</p>
+    <textarea id="lyricsText" rows="7"></textarea>
+    <div class="modal-actions"><button data-close="lyricsModal">Cancel</button><button class="primary" id="saveLyrics">Save</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="playlistModal">
+  <div class="modal-card glass">
+    <h3 id="playlistModalTitle">Add to playlist</h3>
+    <p>Type a playlist name. Existing names are reused.</p>
+    <input id="playlistName" placeholder="e.g. Late night drives">
+    <div class="modal-actions"><button data-close="playlistModal">Cancel</button><button class="primary" id="savePlaylist">Save</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="trackMenuModal">
+  <div class="modal-card glass">
+    <h3 id="trackMenuTitle">Song options</h3>
+    <p id="trackMenuSub">—</p>
+    <div class="list-options">
+      <button data-menu="next">Play next</button>
+      <button data-menu="select">Select</button>
+      <button data-menu="playlist">Add to playlist</button>
+      <button data-menu="remove" id="menuRemove" hidden>Remove from playlist</button>
+      <button data-menu="rename">Rename / edit cover</button>
+      <button data-close="trackMenuModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="playlistPickerModal">
+  <div class="modal-card glass">
+    <h3 id="pickerTitle">Add to playlist</h3>
+    <p id="pickerSub">Choose one of your playlists.</p>
+    <div class="list-options" id="pickerList"></div>
+    <div class="picker-new" id="pickerNewWrap">
+      <input id="pickerNewName" placeholder="New playlist name">
+      <button class="primary" id="pickerCreate">Create</button>
+    </div>
+    <div class="modal-actions"><button data-close="playlistPickerModal">Done</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="renameModal">
+  <div class="modal-card glass">
+    <h3>Edit song</h3>
+    <p>Change the cover, title and artist. Saved on this device only.</p>
+    <div class="rename-preview" id="renamePreview"></div>
+    <div class="rename-actions">
+      <button id="renameChangeImage">Change image</button>
+      <button id="renameResetImage">Reset image</button>
+    </div>
+    <input id="renameTitle" placeholder="Song title">
+    <input id="renameArtist" placeholder="Artist">
+    <div class="modal-actions"><button data-close="renameModal">Cancel</button><button class="primary" id="renameSave">Save</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="playlistMenuModal">
+  <div class="modal-card glass">
+    <h3 id="playlistMenuTitle">Playlist options</h3>
+    <p id="playlistMenuSub">—</p>
+    <div class="list-options">
+      <button data-plact="open">Open playlist</button>
+      <button data-plact="add">Add songs</button>
+      <button data-plact="customize">Customize playlist</button>
+      <button data-plact="delete" class="danger">Delete playlist</button>
+      <button data-close="playlistMenuModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="playlistCustomModal">
+  <div class="modal-card glass">
+    <h3>Customize playlist</h3>
+    <p>Rename it, pick an emoji, a colour or your own cover image.</p>
+    <div class="pl-preview" id="plPreview"></div>
+    <div class="rename-actions">
+      <button id="plChangeImage">Change image</button>
+      <button id="plResetImage">Reset image</button>
+    </div>
+    <div class="pl-emoji">
+      <input id="plEmoji" maxlength="4" placeholder="Emoji (optional)">
+    </div>
+    <div class="pl-colors" id="plColors"></div>
+    <input id="plName" placeholder="Playlist name">
+    <div class="modal-actions"><button data-close="playlistCustomModal">Cancel</button><button class="primary" id="plSave">Save</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="folderMenuModal">
+  <div class="modal-card glass">
+    <h3 id="folderMenuTitle">Folder options</h3>
+    <p id="folderMenuSub">—</p>
+    <div class="list-options">
+      <button data-foldact="open">Open folder</button>
+      <button data-foldact="add">Add all songs to playlist</button>
+      <button data-foldact="create">Create playlist from this folder</button>
+      <button data-foldact="select">Select songs in folder</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="cropModal">
+  <div class="modal-card glass crop-card">
+    <h3>Crop background</h3>
+    <p class="crop-hint">Drag the image to frame it, then zoom with the slider.</p>
+    <div class="crop-stage" id="cropStage"><img id="cropImage" alt=""></div>
+    <input id="cropZoom" type="range" min="100" max="300" value="100">
+    <div class="modal-actions"><button data-close="cropModal">Cancel</button><button class="primary" id="cropSave">Use image</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="eqModal">
+  <div class="modal-card glass">
+    <h3>Equalizer</h3>
+    <p>Five bands and ready-made modes, copied from the PC player.</p>
+    <div class="eq-presets" id="eqPresets"></div>
+    <div class="eq-grid" id="eqGrid"></div>
+    <p class="eq-note">Clean boost goes up to 200%. A limiter keeps the sound from clipping.</p>
+    <div class="modal-actions"><button id="eqReset">Reset</button><button class="primary" data-close="eqModal">Done</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="aboutModal">
+  <div class="modal-card glass">
+    <h3>About Roo7 Liquid Player</h3>
+    <p>An offline liquid-glass music experience for Android 11+.</p>
+    <div class="list-options">
+      <div class="setting-row"><div class="grow"><h4>Version</h4><p id="aboutVersion">1.0.0</p></div></div>
+      <div class="setting-row"><div class="grow"><h4>Platform</h4><p id="aboutPlatform">ANDROID 11+</p></div></div>
+      <div class="setting-row"><div class="grow"><h4>Mode</h4><p>Fully offline — no uploads, no downloads</p></div></div>
+      <div class="setting-row"><div class="grow"><h4>Developer</h4><p>Zeyad Mousa</p></div></div>
+      <button data-close="aboutModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="splash" id="splash">
+  <div class="splash-mark" id="splashMark"></div>
+  <div class="splash-name roo7-font">Roo7</div>
+  <div class="splash-sub">LIQUID PLAYER</div>
+  <div class="splash-dev">DEV BY ZEYAD MOUSA</div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const ICONS = {
+    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+    info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>',
+    scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8V5h3M16 4h3v3M20 16v3h-3M8 20H5v-3"/><path d="M7 12h10"/></svg>',
+    music:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+    list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+    folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>',
+    settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.56V21H10v-.04A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1H3v-4h.04A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.56V3h4v.04A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9v.04a1.7 1.7 0 0 0 1.56 1H21v4h-.04a1.7 1.7 0 0 0-1.56 1Z"/></svg>',
+    play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.54.84l10.2-6.8a1 1 0 0 0 0-1.68L9.54 4.36A1 1 0 0 0 8 5.2Z"/></svg>',
+    pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',
+    next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5.2v13.6a1 1 0 0 0 1.54.84l9-6.8a1 1 0 0 0 0-1.68l-9-6.8A1 1 0 0 0 6 5.2Z"/><rect x="18" y="5" width="2.6" height="14" rx="1"/></svg>',
+    prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5.2v13.6a1 1 0 0 1-1.54.84l-9-6.8a1 1 0 0 1 0-1.68l9-6.8A1 1 0 0 1 18 5.2Z"/><rect x="3.4" y="5" width="2.6" height="14" rx="1"/></svg>',
+    shuffle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M16 4h4v4M4 20 20 4M20 16v4h-4M4 4l5 5M15 15l5 5"/></svg>',
+    repeat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M17 3l4 4-4 4M21 7H8a4 4 0 0 0-4 4v1M7 21l-4-4 4-4M3 17h13a4 4 0 0 0 4-4v-1"/></svg>',
+    heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4Z"/></svg>',
+    heartFill:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4Z"/></svg>',
+    plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m5 12 4.5 4.5L19 7"/></svg>',
+    back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>',
+    bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 15V10a6 6 0 0 0-12 0v5l-2 3h16l-2-3M10 21h4"/></svg>',
+    down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>',
+    chevron:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>',
+    dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
+    image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>',
+    blur:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>',
+    theme:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg>',
+    edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="m14 7 3 3"/></svg>',
+    clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    wave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 12h3l2-6 3 12 3-9 2 5 2-3h5"/></svg>',
+    crossfade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 8c3 6 6 6 9 0s6-6 9 0"/><path d="M3 16c3-6 6-6 9 0s6 6 9 0" opacity=".5"/></svg>',
+    sparkle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></svg>',
+    selectAll:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 2.6 2.6L16 9.4"/></svg>',
+    playlistAdd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h11M8 11h11M8 16h7"/><path d="M4 5v14M11 18.5h6M14 15.5v6"/></svg>',
+    trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>',
+    close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+  };
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  function paintIcons(root) {
+    (root || document).querySelectorAll('[data-icon]').forEach((el) => {
+      const name = el.getAttribute('data-icon');
+      if (ICONS[name]) el.innerHTML = ICONS[name];
+    });
+  }
+
+  const A = window.Roo7Android;
+  const IS_ANDROID = !!(A && typeof A.getAudioLibrary === 'function');
+  // Phase 1: when the bridge exposes the playback API the native service owns
+  // the audio. Desktop and the browser harness keep the HTMLAudioElement path.
+  const USE_NATIVE_PLAYBACK = IS_ANDROID && typeof A.playbackLoad === 'function';
+  // If the native engine reports a real failure we keep the rest of the app
+  // identical but finish this session on the compatible HTML audio path.
+  let nativePlaybackDisabled = false;
+  function nativeActive() { return USE_NATIVE_PLAYBACK && !nativePlaybackDisabled; }
+  function callA(method, fallback) {
+    try { return (IS_ANDROID && typeof A[method] === 'function') ? A[method]() : fallback; }
+    catch (_) { return fallback; }
+  }
+  function callA1(method, arg, fallback) {
+    try { return (IS_ANDROID && typeof A[method] === 'function') ? A[method](arg) : fallback; }
+    catch (_) { return fallback; }
+  }
+  function jsonOr(raw, fallback) { try { return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; } }
+  function readJson(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (_) { return fallback; } }
+  function writeJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} }
+
+  const LS = { hidden:'roo7_mobile_hidden_v1', playlists:'roo7_mobile_playlists_v1',
+    settings:'roo7_mobile_settings_v1', library:'roo7_mobile_library_v2',
+    legacyLibrary:'roo7_mobile_library_v1', libraryAt:'roo7_mobile_library_at_v1',
+    last:'roo7_mobile_last_v1', stats:'roo7_mobile_stats_v1' };
+  let hiddenIds = new Set(readJson(LS.hidden, []));
+  let playlists = readJson(LS.playlists, []);
+  let settings = Object.assign({ blur:10, crossfade:3, autoWallpaper:false, preset:0, wallpaper:'', volume:100, eq:[0,0,0,0,0], eqPreset:'Normal',
+    theme:'dark', themeName:'Roo7 Midnight', themeOpacity:92, uiScale:100 }, readJson(LS.settings, {}));
+  if (!Array.isArray(settings.eq) || settings.eq.length !== 5) settings.eq = [0,0,0,0,0];
+  if (!settings.eqPreset) settings.eqPreset = 'Normal';
+  if (settings.theme !== 'light' && settings.theme !== 'dark') settings.theme = 'dark';
+  if (!settings.themeName) settings.themeName = 'Roo7 Midnight';
+  if (!isFinite(Number(settings.themeOpacity))) settings.themeOpacity = 92;
+  let stats = Object.assign({ ms:0 }, readJson(LS.stats, {}));
+  if (!isFinite(Number(stats.ms)) || Number(stats.ms) < 0) stats.ms = 0;
+
+  const PALETTE = [
+    ['#e8e8ee','#6c6c7a'],['#d6d6dd','#85858f'],['#f2f2f5','#55555f'],
+    ['#c9c9d1','#777781'],['#dedee5','#62626d'],['#efeff3','#73737e']
+  ];
+  const PL_COLORS = ['#ffffff','#8ab4ff','#b79bff','#ff9bc7','#ffd479','#79e6b0'];
+  function hash(text) { let h = 0; for (let i = 0; i < text.length; i++) h = ((h << 5) - h + text.charCodeAt(i)) | 0; return h; }
+  function defaultCover(id) {
+    const pair = PALETTE[Math.abs(hash(String(id || '0'))) % PALETTE.length];
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="' + pair[0] + '"/><stop offset="1" stop-color="' + pair[1] + '"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><circle cx="60" cy="60" r="34" fill="rgba(255,255,255,.18)"/><circle cx="60" cy="60" r="14" fill="rgba(5,5,12,.55)"/></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+  // Prefix search only. Alef hamza/eksa/madda all count as "ا", and harakat
+  // are ignored, so "ا" finds "أحلام" and "إيمان" but not "جميل" or the artist.
+  function normSearch(s) {
+    return String(s == null ? '' : s)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .toLowerCase()
+      .trim();
+  }
+  function fmt(ms) {
+    if (!ms || !isFinite(ms) || ms <= 0) return '0:00';
+    const total = Math.floor(ms / 1000);
+    return Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0');
+  }
+  function parseDurationMs(text) {
+    const parts = String(text || '0:00').split(':').map((n) => Number(n));
+    if (!parts.length || parts.some((n) => !isFinite(n))) return 0;
+    return parts.reduce((acc, n) => acc * 60 + n, 0) * 1000;
+  }
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+  }
+  function pulseGlow(btn) {
+    if (!btn) return;
+    btn.classList.remove('glow-once');
+    void btn.offsetWidth;
+    btn.classList.add('glow-once');
+  }
+  function openWithGlow(btn, fn) {
+    pulseGlow(btn);
+    setTimeout(() => { btn.classList.remove('glow-once'); fn(); }, 150);
+  }
+
+  let db = null;
+  const overrides = new Map();
+  function openDb() {
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open('roo7_mobile_meta', 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains('meta')) req.result.createObjectStore('meta', { keyPath:'id' });
+        };
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+  }
+  async function loadOverrides() {
+    db = await openDb();
+    if (!db) return;
+    await new Promise((resolve) => {
+      try {
+        const req = db.transaction('meta', 'readonly').objectStore('meta').getAll();
+        req.onsuccess = () => { (req.result || []).forEach((r) => overrides.set(r.id, r)); resolve(); };
+        req.onerror = () => resolve();
+      } catch (_) { resolve(); }
+    });
+  }
+  function saveOverride(t) {
+    if (!db || !t || !t.id) return;
+    try {
+      db.transaction('meta', 'readwrite').objectStore('meta').put({
+        id:t.id, title:t.title, artist:t.artist, favorite:!!t.favorite,
+        playCount:t.playCount || 0, lyrics:t.lyrics || '', playlists:t.playlists || [],
+        // Only user-picked artwork is persisted; auto covers stay lazy to keep
+        // IndexedDB small and scanning fast.
+        cover:t.customCover ? (t.cover || '') : '',
+        customTitle:!!t.customTitle, customArtist:!!t.customArtist, customCover:!!t.customCover
+      });
+    } catch (_) {}
+  }
+
+  let tracks = [];
+  const byId = new Map();
+  let folders = [];
+  let currentIndex = -1;
+  let queueIndices = [];   // playback scope snapshot: a playlist stays its own queue
+  let playbackScope = 'All Tracks';   // label shown under NOW PLAYING
+  let isPlaying = false;
+  let shuffle = false;
+  let shuffleOrder = [];   // fixed queue order; no surprise repeats
+  let shufflePos = -1;
+  let queuedNextId = null;
+  let repeatMode = 0;   // 0 = off, 1 = repeat all, 2 = repeat one
+  let tab = 'music';
+  let view = 'all';
+  let playlistDetailName = '';   // playlist detail lives inside the Playlists tab
+  let addToDetailMode = false;   // picker: all songs, still inside the playlist
+  let returnTabAfterCommit = '';
+  let returnPlaylistAfterCommit = '';
+  let viewStack = [];
+  let searchQuery = '';
+  let renderLimit = 60;
+  let selectionMode = false;
+  const selected = new Set();
+  let menuTrackId = null;
+  let playlistTargetIds = [];
+  let pickerMode = 'add';
+  let pendingPlaylistTarget = '';
+  let editTrackId = null;
+  let playlistMenuName = '';
+  let editPlaylistName = '';
+  let pickingBackdrop = false;
+  let scanning = false;
+  let suppressClick = false;
+  let countedFor = null;
+  let backArmed = false;
+  let backTimer = null;
+
+  const audio = new Audio();
+  audio.preload = 'none';
+  // Mirrors of the native player's clock and synthetic spectrum. The native
+  // service is the only thing that actually decodes / plays audio in Phase 1.
+  let nativePosition = 0;
+  let nativeDuration = 0;
+  let nativeLevels = null;
+  let nativeTrackLoaded = false;
+  // Smooth 60/90/120 Hz clock: the service reports a position, the WebView
+  // interpolates between reports on requestAnimationFrame instead of jumping.
+  let nativeAnchorPos = 0;
+  let nativeAnchorAt = 0;
+  function anchorNativeClock(pos) {
+    nativePosition = Math.max(0, pos || 0);
+    nativeAnchorPos = nativePosition;
+    nativeAnchorAt = performance.now();
+  }
+
+  const EQ_FREQS = [60, 230, 910, 3600, 14000];
+  const EQ_PRESETS = [
+    { name:'Normal', values:[0,0,0,0,0] },
+    { name:'Bass Boost', values:[8,5,-2,2,5] },
+    { name:'Rock', values:[5,3,-3,4,6] },
+    { name:'Vocal', values:[-2,3,6,4,-1] },
+    { name:'Electronic', values:[6,4,0,3,7] }
+  ];
+  let audioCtx = null;
+  let gainNode = null;          // smart boost: flat up to 100%, up to 2.0 above
+  let fadeNode = null;          // crossfade / play-pause envelope
+  let subBassCleaner = null;
+  let analyser = null;
+  let eqFilters = [];
+  let masterLimiter = null;
+  let freqData = null;
+  let fadingOut = false;
+  let fadeToken = 0;
+
+  function setDeviceVolume(percent) {
+    if (!IS_ANDROID || typeof A.setDeviceVolume !== 'function') return;
+    try { A.setDeviceVolume(Math.round(percent)); } catch (_) {}
+  }
+  // One clock for both paths: milliseconds internally, seconds only at the
+  // HTMLAudioElement boundary.
+  function playbackMs() {
+    if (nativeActive()) {
+      const base = Math.max(0, nativeAnchorPos);
+      if (!isPlaying) return base;
+      const live = base + Math.max(0, performance.now() - nativeAnchorAt);
+      const total = Math.max(0, nativeDuration);
+      return Math.floor(total > 0 ? Math.min(live, total) : live);
+    }
+    return Math.max(0, Math.floor((audio.currentTime || 0) * 1000));
+  }
+  function playbackDurationMs() {
+    if (nativeActive()) return Math.max(0, nativeDuration);
+    return isFinite(audio.duration) && audio.duration > 0
+      ? Math.floor(audio.duration * 1000) : 0;
+  }
+  function seekToMs(ms) {
+    const value = Math.max(0, Math.floor(ms || 0));
+    if (nativeActive()) {
+      anchorNativeClock(value);
+      callA1('playbackSeek', value, 0);
+      updateProgress();
+      return;
+    }
+    const total = playbackDurationMs();
+    if (total > 0) audio.currentTime = Math.max(0, Math.min(total - 200, value)) / 1000;
+  }
+  function boostFor(percent) {
+    const v = Math.max(0, Math.min(200, percent));
+    // 0–100% is owned by the Android media stream. Only above 100% does the
+    // Web Audio boost rise, so 100% is always the max clean device volume.
+    if (v <= 100) return v === 0 ? 0 : 1;
+    return v / 100;
+  }
+  function fadeInSeconds() {
+    const s = Math.max(0, Number(settings.crossfade) || 0);
+    return s > 0 ? Math.min(1.1, 0.32 + s * 0.26) : 0.25;
+  }
+  function fadeOutSeconds() {
+    const s = Math.max(0, Number(settings.crossfade) || 0);
+    return s > 0 ? Math.min(0.6, 0.18 + s * 0.14) : 0.2;
+  }
+  function fadeIn(seconds) {
+    if (!fadeNode || !audioCtx) return;
+    fadeToken++;
+    const now = audioCtx.currentTime;
+    const dur = Math.max(0.12, seconds || 0.3);
+    try {
+      fadeNode.gain.cancelScheduledValues(now);
+      const start = Math.max(0.001, fadeNode.gain.value < 0.9 ? fadeNode.gain.value : 0.001);
+      fadeNode.gain.setValueAtTime(start, now);
+      fadeNode.gain.linearRampToValueAtTime(1, now + dur);
+    } catch (_) {}
+    fadingOut = false;
+  }
+  function fadeOutAndPause(seconds) {
+    if (!fadeNode || !audioCtx) { audio.pause(); return; }
+    const token = ++fadeToken;
+    const now = audioCtx.currentTime;
+    const dur = Math.max(0.12, seconds || 0.25);
+    try {
+      fadeNode.gain.cancelScheduledValues(now);
+      fadeNode.gain.setValueAtTime(Math.max(0.01, fadeNode.gain.value), now);
+      fadeNode.gain.linearRampToValueAtTime(0.001, now + dur);
+    } catch (_) { audio.pause(); return; }
+    fadingOut = true;
+    setTimeout(() => {
+      if (token !== fadeToken || isPlaying) return;
+      audio.pause();
+      if (fadeNode && audioCtx) {
+        try { fadeNode.gain.setValueAtTime(1, audioCtx.currentTime); } catch (_) {}
+      }
+      fadingOut = false;
+    }, dur * 1000 + 40);
+  }
+  function playAudio() {
+    if (!currentTrack()) return;
+    if (nativeActive()) {
+      // After Android reopens or kills the app, the service has no player.
+      // Sending "play" into an empty service used to do nothing at all; hand
+      // it the current song again instead.
+      if (!nativeTrackLoaded) { playIndex(currentIndex, true); return; }
+      isPlaying = true;
+      nativeAnchorAt = performance.now();
+      document.body.classList.add('playing');
+      updatePlayerUI();
+      callA1('playbackCommand', 'play', '');
+      // Keep the notification / lock-screen card in sync with the app.
+      notifyMedia(currentTrack(), true);
+      return;
+    }
+    ensureGain();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    audio.play().then(() => {
+      isPlaying = true;
+      document.body.classList.add('playing');
+      fadeIn(fadeInSeconds());
+      updatePlayerUI();
+    }).catch(() => {});
+  }
+  function pauseAudio() {
+    if (!currentTrack()) return;
+    isPlaying = false;
+    document.body.classList.remove('playing');
+    updatePlayerUI();
+    flushPlayTime();
+    if (nativeActive()) {
+      callA1('playbackCommand', 'pause', '');
+      // Keep the notification / lock-screen card in sync with the app.
+      notifyMedia(currentTrack(), false);
+      return;
+    }
+    fadeOutAndPause(fadeOutSeconds());
+  }
+  function ensureGain() {
+    // No MediaElementSource in native mode: the HTML audio element is silent.
+    // Native EQ, gain and the visualiser live inside Roo7MediaService.
+    if (nativeActive()) return;
+    if (gainNode) { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {}); return; }
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+      const source = audioCtx.createMediaElementSource(audio);
+
+      subBassCleaner = audioCtx.createBiquadFilter();
+      subBassCleaner.type = 'highpass';
+      subBassCleaner.frequency.value = 30;
+      subBassCleaner.Q.value = 0.707;
+
+      eqFilters = EQ_FREQS.map((f, i) => {
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'peaking';
+        filter.frequency.value = f;
+        filter.Q.value = 1.05;
+        filter.gain.value = Number(settings.eq[i]) || 0;
+        return filter;
+      });
+
+      gainNode = audioCtx.createGain();
+      gainNode.gain.value = boostFor(settings.volume ?? 100);
+      fadeNode = audioCtx.createGain();
+      fadeNode.gain.value = 1;
+      masterLimiter = audioCtx.createDynamicsCompressor();
+      masterLimiter.threshold.value = -2;
+      masterLimiter.knee.value = 8;
+      masterLimiter.ratio.value = 14;
+      masterLimiter.attack.value = 0.002;
+      masterLimiter.release.value = 0.14;
+
+      analyser = audioCtx.createAnalyser();
+      // 2048-point FFT gives enough resolution for the Rainmeter-style
+      // 100 Hz–16.5 kHz log spectrum without taxing the UI thread.
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.78;
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+
+      let prev = source;
+      prev.connect(subBassCleaner);
+      prev = subBassCleaner;
+      eqFilters.forEach((filter) => { prev.connect(filter); prev = filter; });
+      prev.connect(gainNode);
+      gainNode.connect(fadeNode);
+      fadeNode.connect(masterLimiter);
+      masterLimiter.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    } catch (_) {
+      audioCtx = null; gainNode = null; fadeNode = null; analyser = null;
+      subBassCleaner = null; eqFilters = []; masterLimiter = null; freqData = null;
+    }
+  }
+  function applyVolume() {
+    const value = Math.max(0, Math.min(200, settings.volume ?? 100));
+    settings.volume = value;
+    if (nativeActive()) {
+      // Service owns the stream fader and the >100% LoudnessEnhancer. Boot-time
+      // settings travel with playbackLoad(); never start the service just to
+      // push a slider value.
+      if (nativeTrackLoaded) callA1('playbackVolume', value, 0);
+    } else {
+      // The element stays at 1; the Android music stream is the 0–100% fader.
+      audio.volume = 1;
+      setDeviceVolume(value <= 100 ? value : 100);
+    }
+    if (gainNode && audioCtx) {
+      const now = audioCtx.currentTime;
+      try { gainNode.gain.setTargetAtTime(boostFor(value), now, 0.015); } catch (_) {}
+      const boost = value > 100 ? (value - 100) / 100 : 0;
+      try {
+        if (subBassCleaner) subBassCleaner.frequency.setTargetAtTime(30 + boost * 12, now, 0.03);
+        if (masterLimiter) masterLimiter.threshold.setTargetAtTime(value > 100 ? -3 - boost * 3.5 : -2, now, 0.03);
+      } catch (_) {}
+    }
+    $('#volFill').style.height = (value / 2) + '%';
+    $('#volNum').textContent = value + '%';
+    writeJson(LS.settings, settings);
+  }
+  function applyEq() {
+    if (nativeActive()) {
+      if (nativeTrackLoaded) {
+        callA1('playbackEq', JSON.stringify(settings.eq.map((n) => Number(n) || 0)), '');
+      }
+      writeJson(LS.settings, settings);
+      return;
+    }
+    eqFilters.forEach((filter, i) => {
+      try { filter.gain.setTargetAtTime(Number(settings.eq[i]) || 0, audioCtx.currentTime, 0.02); }
+      catch (_) { filter.gain.value = Number(settings.eq[i]) || 0; }
+    });
+    writeJson(LS.settings, settings);
+  }
+  const EQ_LABELS = ['60 Hz','230 Hz','910 Hz','3.6 kHz','14 kHz'];
+  function buildEqGrid() {
+    $('#eqGrid').innerHTML = EQ_LABELS.map((label, i) =>
+      '<div class="eq-row"><label>' + label + '</label>' +
+      '<input type="range" min="-12" max="12" step="1" value="' + (Number(settings.eq[i]) || 0) + '" data-eq="' + i + '">' +
+      '<output id="eqOut' + i + '">' + (Number(settings.eq[i]) || 0) + '</output></div>'
+    ).join('');
+  }
+  function buildEqPresets() {
+    $('#eqPresets').innerHTML = EQ_PRESETS.map((p, i) =>
+      '<button data-eqpreset="' + i + '">' + p.name + '</button>'
+    ).join('');
+    updateEqPresetUI();
+  }
+  function updateEqPresetUI() {
+    $$('#eqPresets [data-eqpreset]').forEach((b) => {
+      const p = EQ_PRESETS[Number(b.dataset.eqpreset)];
+      b.classList.toggle('active', !!p && p.name === settings.eqPreset);
+    });
+  }
+  function applyEqPreset(p) {
+    settings.eq = p.values.slice();
+    settings.eqPreset = p.name;
+    buildEqGrid();
+    updateEqPresetUI();
+    applyEq();
+    toast(p.name + ' EQ');
+  }
+  function openEq() {
+    ensureGain();
+    buildEqGrid();
+    buildEqPresets();
+    $('#eqModal').classList.remove('hidden');
+  }
+  function showVolumePanel() {
+    const p = $('#volPanel');
+    p.classList.remove('hidden');
+    clearTimeout(showVolumePanel.t);
+    showVolumePanel.t = setTimeout(() => p.classList.add('hidden'), 2600);
+  }
+  function adjustVolume(delta) {
+    settings.volume = Math.max(0, Math.min(200, (settings.volume ?? 100) + delta));
+    applyVolume();
+    showVolumePanel();
+  }
+  window.roo7OnVolumeKey = function (direction) { adjustVolume(Number(direction) * 5); };
+
+  const coverCache = new Map();
+  function ensureCover(t) {
+    if (!t || t.customCover) return;
+    const key = Number(t.albumId || 0);
+    const cacheKey = key > 0 ? key : (t.mediaId ? -Number(t.mediaId) : 0);
+    if (cacheKey && !coverCache.has(cacheKey) && IS_ANDROID) {
+      let art = '';
+      if (key > 0) art = callA1('getCoverArt', String(key), '');
+      if ((!art || art.indexOf('data:image') !== 0) && t.mediaId) art = callA1('getEmbeddedCover', String(t.mediaId), '');
+      coverCache.set(cacheKey, (typeof art === 'string' && art.indexOf('data:image') === 0) ? art : '');
+    }
+    const art = cacheKey ? coverCache.get(cacheKey) : '';
+    if (art && t.cover !== art) { t.cover = art; t.autoCover = art; }
+  }
+  function cssUrl(src) { return "url('" + String(src).replace(/'/g, '%27') + "')"; }
+  function markImage() {
+    const src = window.ROO7_MARK_IMAGE || '';
+    return src ? '<img src="' + src + '" alt="Roo7">' : '<span class="roo7-font">R</span>';
+  }
+
+  let sheetBgIndex = 0;
+  let sheetBgImage = '';
+  let lastPresetKey = '';
+  let lastNotifyBucket = -1;
+  let wallColorLast = '';
+  function paintPresets(presets) {
+    const key = presets.join('|') + '::' + settings.preset + '::' + (settings.wallpaper ? 1 : 0);
+    if (key === lastPresetKey) return;
+    lastPresetKey = key;
+    $('#presets').innerHTML = presets.map((src, i) =>
+      '<button class="preset' + (!settings.wallpaper && settings.preset === i ? ' active' : '') + '" data-preset="' + i + '" style="background-image:' + cssUrl(src) + '"><span>ROO7 PRESET ' + (i + 1) + '</span></button>'
+    ).join('');
+  }
+  function fadeSheetBackdrop(image) {
+    const nextImage = image || 'none';
+    if (nextImage === sheetBgImage) return;
+    sheetBgImage = nextImage;
+    const layers = [$('#sheetBgA'), $('#sheetBgB')];
+    const incoming = layers[1 - sheetBgIndex];
+    const outgoing = layers[sheetBgIndex];
+    incoming.style.backgroundImage = nextImage === 'none' ? 'none' : cssUrl(nextImage);
+    // Force style flush so the browser transitions from opacity 0.
+    void incoming.offsetWidth;
+    incoming.classList.add('active');
+    outgoing.classList.remove('active');
+    sheetBgIndex = 1 - sheetBgIndex;
+  }
+  // The mini player is tinted from the wallpaper itself. One pixel is enough,
+  // and data/preset images are same-origin so the canvas stays readable.
+  function sampleWallColor(src) {
+    const key = src || 'none';
+    if (key === wallColorLast) return;
+    wallColorLast = key;
+    if (!src || src === 'none') {
+      document.documentElement.style.setProperty('--wallrgb', '255,255,255');
+      return;
+    }
+    try {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = c.height = 1;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, 1, 1);
+          const d = ctx.getImageData(0, 0, 1, 1).data;
+          let r = d[0], g = d[1], b = d[2];
+          const max = Math.max(r, g, b, 1);
+          const lift = Math.min(2.2, 215 / max);
+          r = Math.min(255, Math.round(r * lift));
+          g = Math.min(255, Math.round(g * lift));
+          b = Math.min(255, Math.round(b * lift));
+          document.documentElement.style.setProperty('--wallrgb', r + ',' + g + ',' + b);
+        } catch (_) {}
+      };
+      img.src = src;
+    } catch (_) {}
+  }
+  function applyBackdrop() {
+    const t = currentTrack();
+    const presets = window.ROO7_PRESET_IMAGES || [];
+    // A phone-picked backdrop wins over presets and auto-cover. Presets still
+    // work exactly as before once the custom image is cleared.
+    const custom = settings.wallpaper && String(settings.wallpaper).indexOf('data:image') === 0
+      ? settings.wallpaper : '';
+    let image = custom || presets[settings.preset] || '';
+    if (!custom && settings.autoWallpaper && t) {
+      ensureCover(t);
+      if (t.cover && t.cover.indexOf('data:image') === 0) image = t.cover;
+    }
+    document.body.style.setProperty('--wallpaper', image ? cssUrl(image) : 'none');
+    sampleWallColor(image);
+    // Full-screen backdrop: custom image first, otherwise the current song.
+    // Two layers cross-fade on change instead of cutting hard.
+    let sheetImage = custom;
+    if (!sheetImage && t) {
+      ensureCover(t);
+      sheetImage = (t.cover && t.cover.indexOf('data:image') === 0) ? t.cover : defaultCover(t.id);
+    }
+    fadeSheetBackdrop(sheetImage);
+    const blur = Math.max(0, Math.min(24, Number(settings.blur) || 0));
+    document.documentElement.style.setProperty('--wallblur', blur + 'px');
+    // Background opacity is a user control now, not a side effect of blur.
+    applyThemeOpacity();
+    document.documentElement.style.setProperty('--veil1', String(.32 + blur * .013));
+    document.documentElement.style.setProperty('--veil2', String(.58 + blur * .013));
+    $('#blurSlider').value = blur;
+    $('#blurLabel').textContent = blur + ' px';
+    $('#crossSlider').value = settings.crossfade;
+    $('#crossLabel').textContent = settings.crossfade + ' seconds';
+    $('#autoWallToggle').classList.toggle('on', !!settings.autoWallpaper);
+    $('#customWallLabel').textContent = custom ? 'Your image from the phone' : 'Use your own image';
+    $('#customWallClear').classList.toggle('hidden', !custom);
+    $('#customCropBtn').classList.toggle('hidden', !custom);
+    paintPresets(presets);
+  }
+
+  function themeNameFor(theme) {
+    return (theme === 'light' ? 'Roo7 Daylight' : 'Roo7 Midnight');
+  }
+  function applyUiScale() {
+    const scale = Math.max(80, Math.min(130, Number(settings.uiScale) || 100)) / 100;
+    document.documentElement.style.setProperty('--uiscale', String(scale));
+    document.body.style.zoom = (scale * 100) + '%';
+    const slider = $('#uiScaleSlider');
+    if (slider) slider.value = Math.round(scale * 100);
+    const lbl = $('#uiScaleLabel');
+    if (lbl) lbl.textContent = Math.round(scale * 100) + '%';
+  }
+  function applyThemeOpacity() {
+    const value = Math.max(20, Math.min(100, Number(settings.themeOpacity) || 92));
+    settings.themeOpacity = value;
+    document.documentElement.style.setProperty('--wallop', String(value / 100));
+    const slider = $('#wallOpacity');
+    if (slider) slider.value = value;
+    const label = $('#wallOpacityLabel');
+    if (label) label.textContent = value + '%';
+  }
+  function applyTheme() {
+    const theme = settings.theme === 'light' ? 'light' : 'dark';
+    settings.theme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f2efe9' : '#05050a');
+    $$('#themeSeg button').forEach((b) => b.classList.toggle('active', b.dataset.theme === theme));
+    const label = $('#themeModeLabel');
+    if (label) label.textContent = (theme === 'light' ? 'Light · ' : 'Dark · ') + themeNameFor(theme);
+
+    applyThemeOpacity();
+  }
+
+  function formatPlayTime(ms) {
+    const total = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    if (h > 0) return h + ' h ' + m + ' min';
+    if (m > 0) return m + ' min';
+    return total + ' sec';
+  }
+  function paintPlayTime() {
+    const el = $('#playTimeLabel');
+    if (el) el.textContent = formatPlayTime(stats.ms);
+  }
+  let playClockAt = 0;
+  let playClockSave = 0;
+  function startPlayClock() {
+    if (playClockAt) return;
+    playClockAt = Date.now();
+    setInterval(() => {
+      const now = Date.now();
+      const delta = now - playClockAt;
+      playClockAt = now;
+      if (!isPlaying || !currentTrack()) return;
+      // Background WebViews throttle timers, so the elapsed wall time is the
+      // honest measure. Cap a single jump (e.g. a phone sleeping for hours).
+      stats.ms += Math.min(10 * 60 * 1000, Math.max(0, delta));
+      playClockSave += delta;
+      if (playClockSave >= 10000) {
+        playClockSave = 0;
+        writeJson(LS.stats, stats);
+        paintPlayTime();
+      }
+    }, 1000);
+  }
+  function flushPlayTime() {
+    writeJson(LS.stats, stats);
+    paintPlayTime();
+  }
+
+  // ---- Crop sheet for a phone-picked background ----------------------------
+  let crop = { iw:0, ih:0, zoom:1, x:0, y:0, base:1, w:0, h:0 };
+  let cropDrag = null;
+  function cropStageSize() {
+    const stage = $('#cropStage');
+    return { w:stage ? stage.clientWidth : 0, h:stage ? stage.clientHeight : 0 };
+  }
+  function layoutCrop() {
+    const img = $('#cropImage');
+    const { w, h } = cropStageSize();
+    if (!img || !crop.iw || !w || !h) return;
+    crop.base = Math.max(w / crop.iw, h / crop.ih);
+    crop.w = crop.iw * crop.base * crop.zoom;
+    crop.h = crop.ih * crop.base * crop.zoom;
+    const maxX = Math.max(0, (crop.w - w) / 2);
+    const maxY = Math.max(0, (crop.h - h) / 2);
+    crop.x = Math.max(-maxX, Math.min(maxX, crop.x));
+    crop.y = Math.max(-maxY, Math.min(maxY, crop.y));
+    img.style.width = crop.w + 'px';
+    img.style.height = crop.h + 'px';
+    img.style.left = 'calc(50% + ' + crop.x + 'px)';
+    img.style.top = 'calc(50% + ' + crop.y + 'px)';
+  }
+  function openCrop(src) {
+    if (!src || String(src).indexOf('data:image') !== 0) return;
+    crop = { iw:0, ih:0, zoom:1, x:0, y:0, base:1, w:0, h:0 };
+    $('#cropZoom').value = 100;
+    const img = $('#cropImage');
+    img.onload = () => {
+      crop.iw = img.naturalWidth || 0;
+      crop.ih = img.naturalHeight || 0;
+      $('#cropModal').classList.remove('hidden');
+      requestAnimationFrame(layoutCrop);
+    };
+    img.src = src;
+  }
+  function saveCrop() {
+    if (!crop.iw || !crop.ih) { $('#cropModal').classList.add('hidden'); return; }
+    const stage = cropStageSize();
+    const W = 720;
+    const H = Math.max(720, Math.round(W * (stage.h / Math.max(1, stage.w))));
+    const scale = Math.max(W / crop.iw, H / crop.ih) * crop.zoom;
+    const w = crop.iw * scale;
+    const h = crop.ih * scale;
+    const k = W / Math.max(1, stage.w);
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    try {
+      ctx.drawImage($('#cropImage'), (W - w) / 2 + crop.x * k, (H - h) / 2 + crop.y * k, w, h);
+    } catch (_) {
+      toast('Could not crop this image');
+      return;
+    }
+    let url = '';
+    try { url = canvas.toDataURL('image/jpeg', 0.9); } catch (_) {}
+    if (!url) { toast('Could not crop this image'); return; }
+    applyCustomWallpaper(url);
+    $('#cropModal').classList.add('hidden');
+  }
+  function applyCustomWallpaper(dataUrl) {
+    settings.wallpaper = dataUrl;
+    settings.autoWallpaper = false;
+    writeJson(LS.settings, settings);
+    applyBackdrop();
+    toast('Backdrop set from your phone');
+  }
+
+  function notifyMedia(t, playing) {
+    if (!IS_ANDROID || !t) return;
+    // Never send the base64 cover through the JS bridge: a 1024px art can be
+    // hundreds of KB and that IPC payload is what made playback crash. The
+    // native service decodes the art itself from albumId/mediaId instead.
+    const payload = {
+      id:t.id, title:t.title, artist:t.artist, albumId:t.albumId || 0,
+      mediaId:t.mediaId || 0, playing:!!playing, favorite:!!t.favorite,
+      position:playbackMs(), duration:playbackDurationMs()
+    };
+    if (nativeActive() && typeof A.notifyMeta === 'function') {
+      // Native mode: the service must not take `playing` from JS meta updates.
+      callA1('notifyMeta', JSON.stringify(payload), '');
+    } else if (typeof A.notifyMedia === 'function') {
+      callA1('notifyMedia', JSON.stringify(payload), '');
+    }
+  }
+  function toggleShuffle() {
+    shuffle = !shuffle;
+    if (shuffle) buildShuffleOrder(currentQueuePos());
+    else { shuffleOrder = []; shufflePos = -1; }
+    updatePlayerUI();
+    if (currentTrack()) notifyMedia(currentTrack(), isPlaying);
+    toast(shuffle ? 'Shuffle on — no repeats' : 'Shuffle off — play in order');
+  }
+  function toggleRepeat() {
+    // off -> repeat all -> repeat one -> off
+    repeatMode = (repeatMode + 1) % 3;
+    updatePlayerUI();
+    if (currentTrack()) notifyMedia(currentTrack(), isPlaying);
+    toast(repeatMode === 0 ? 'Repeat off' : repeatMode === 1 ? 'Repeat all' : 'Repeat one');
+  }
+  function updateCoverAccent(t) {
+    if (!t) return;
+    const src = (t.cover && t.cover.indexOf('data:image') === 0) ? t.cover : defaultCover(t.id);
+    if (src === updateCoverAccent.last) return;
+    updateCoverAccent.last = src;
+    try {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = c.height = 1;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, 1, 1);
+          const d = ctx.getImageData(0, 0, 1, 1).data;
+          let r = d[0], g = d[1], b = d[2];
+          // Lift dark covers so the glow is visible on any artwork.
+          const top = Math.max(r, g, b, 1);
+          const lift = Math.min(2.1, 205 / top);
+          r = Math.min(255, Math.round(r * lift));
+          g = Math.min(255, Math.round(g * lift));
+          b = Math.min(255, Math.round(b * lift));
+          document.documentElement.style.setProperty('--songaccent', 'rgb(' + r + ',' + g + ',' + b + ')');
+          document.documentElement.style.setProperty('--songglow', 'rgba(' + r + ',' + g + ',' + b + ',.42)');
+          document.documentElement.style.setProperty('--songrgb', r + ',' + g + ',' + b);
+        } catch (_) {}
+      };
+      img.src = src;
+    } catch (_) {}
+  }
+  window.roo7MediaControl = function (action) {
+    if (action === 'playpause' || action === 'play' || action === 'pause') {
+      if (action === 'pause') { if (isPlaying) pauseAudio(); }
+      else if (action === 'play') { if (!isPlaying && currentTrack()) playAudio(); }
+      else togglePlay();
+    } else if (action === 'next') nextTrack();
+    else if (action === 'prev') prevTrack();
+    else if (action === 'favorite') { if (currentTrack()) toggleFavorite(currentTrack().id); }
+    else if (action === 'shuffle') toggleShuffle();
+    else if (action === 'repeat') toggleRepeat();
+    else if (action.indexOf('seek:') === 0) {
+      const ms = Number(action.slice(5));
+      const total = playbackDurationMs();
+      if (isFinite(ms) && total > 0) seekToMs(Math.max(0, Math.min(total - 200, ms)));
+    }
+    else if (action === 'close') {
+      if (isPlaying) pauseAudio();
+      callA('closeApp', '');
+    }
+  };
+
+  // Native service -> WebView. The UI follows state reported by the service so
+  // notification presses, headset buttons and audio-focus changes stay in sync.
+  window.roo7PlaybackEvent = function (json) {
+    const ev = jsonOr(json, {});
+    if (!ev || !ev.type) return;
+    // The service lost its player (app process reclaimed). Re-hand it the
+    // current song; this arrives after a Play press, before the id guard.
+    if (ev.type === 'reload') {
+      isPlaying = false;
+      document.body.classList.remove('playing');
+      updatePlayerUI();
+      if (currentIndex >= 0) playIndex(currentIndex, true);
+      return;
+    }
+    if (nativePlaybackDisabled && ev.type !== 'error') return;
+    const t = currentTrack();
+    if (ev.id && t && ev.id !== t.id) return;
+    if (typeof ev.position === 'number') anchorNativeClock(ev.position);
+    if (typeof ev.duration === 'number' && ev.duration > 0) nativeDuration = ev.duration;
+    if (ev.type === 'ended') {
+      isPlaying = false;
+      document.body.classList.remove('playing');
+      updatePlayerUI();
+      if (repeatMode === 2) {
+        anchorNativeClock(0);
+        seekToMs(0);
+        playAudio();
+      } else {
+        nextTrack(true);
+      }
+      return;
+    }
+    if (ev.type === 'error') {
+      const badId = ev.id || (t && t.id) || '';
+      const wasNative = nativeActive();
+      if (wasNative) {
+        // One real MediaPlayer failure disables native mode for this session;
+        // the same UI then finishes on the compatible audio path.
+        nativePlaybackDisabled = true;
+        nativeLevels = null;
+        callA1('playbackCommand', 'release', '');
+      }
+      isPlaying = false;
+      document.body.classList.remove('playing');
+      updatePlayerUI();
+      const code = ev.code && ev.code !== '-' ? ' (' + ev.code + ')' : '';
+      toast((ev.message || 'Playback failed') + code);
+      if (wasNative && badId && t && t.id === badId) {
+        setTimeout(() => playIndex(currentIndex, true), 90);
+      }
+      return;
+    }
+    if (typeof ev.playing === 'boolean') {
+      isPlaying = ev.playing;
+      if (isPlaying) nativeAnchorAt = performance.now();
+      else flushPlayTime();
+      document.body.classList.toggle('playing', isPlaying);
+      updatePlayerUI();
+    }
+    updateProgress();
+  };
+
+  // No RECORD_AUDIO permission and no Web Audio graph are needed in Phase 1.
+  window.roo7Spectrum = function (json) {
+    if (nativePlaybackDisabled) return;
+    const o = jsonOr(json, {});
+    if (o && Array.isArray(o.levels)) nativeLevels = o.levels;
+  };
+
+  function currentTrack() { return tracks[currentIndex] || null; }
+  // Playback never walks the whole library by accident: queueIndices is a
+  // snapshot of the list the user pressed Play in (playlist / folder / all).
+  function queueLen() { return queueIndices.length || tracks.length; }
+  function queueAt(pos) { return queueIndices.length ? queueIndices[pos] : pos; }
+  function currentQueuePos() {
+    const p = queueIndices.indexOf(currentIndex);
+    if (p >= 0) return p;
+    return queueIndices.length ? 0 : currentIndex;
+  }
+  function capturePlaybackScope() {
+    queueIndices = visibleTracks()
+      .map((t) => tracks.findIndex((x) => x.id === t.id))
+      .filter((i) => i >= 0);
+    if (!queueIndices.length && currentIndex >= 0) queueIndices = [currentIndex];
+    shuffleOrder = [];
+    shufflePos = -1;
+  }
+  // Relative step inside the captured queue. Manual navigation and the
+  // coverflow always wrap ("loop: true"); auto-advance can stop at the end
+  // when repeat is off. Nothing can ever leave this snapshot.
+  function queueStepIndex(delta, stopAtEnd) {
+    const len = queueLen();
+    if (!len) return -1;
+    const cur = currentQueuePos();
+    let p;
+    if (shuffle) {
+      if (!shuffleOrder.length || shufflePos < 0) buildShuffleOrder(cur);
+      p = shufflePos + delta;
+      if (p >= len || p < 0) {
+        if (stopAtEnd && repeatMode === 0) return -1;
+        p = ((p % len) + len) % len;
+      }
+      return queueAt(shuffleOrder[p]);
+    }
+    p = cur + delta;
+    if (p >= len || p < 0) {
+      if (stopAtEnd && repeatMode === 0) return -1;
+      p = ((p % len) + len) % len;
+    }
+    return queueAt(p);
+  }
+
+  const MEDIA_BASE = 'content://media/external/audio/media/';
+  function splitRelPath(rel) {
+    return String(rel == null ? '' : rel).replace(/\\/g, '/').split('/').filter(Boolean);
+  }
+  function lastFolderOf(rel) {
+    const p = splitRelPath(rel);
+    return p.length ? p[p.length - 1] : '';
+  }
+  // Cached scans are stored as rows instead of objects: about 60-70% smaller,
+  // so a 5,000-song library stays far below the localStorage quota and still
+  // paints instantly on open. The bridge payload was trimmed too.
+  function unpackLibrary(raw) {
+    const data = typeof raw === 'string' ? jsonOr(raw, null) : raw;
+    if (!data) return [];
+    if (Array.isArray(data)) return data;
+    if (data && data.v === 2 && Array.isArray(data.rows)) {
+      return data.rows.map((r) => ({
+        id:'ms-' + r[0], mediaId:r[0] || 0, albumId:r[1] || 0,
+        title:r[2] || '', artist:r[3] || '',
+        folder:r[4] || lastFolderOf(r[5]) || 'Phone Music',
+        relativePath:r[5] || '', durationMs:r[6] || 0, addedAt:r[7] || 0,
+        playUrl:MEDIA_BASE + r[0]
+      }));
+    }
+    return [];
+  }
+  function packLibrary(items) {
+    const rows = (Array.isArray(items) ? items : []).filter((s) => s && s.mediaId > 0).map((s) => [
+      s.mediaId, s.albumId || 0, s.title || '', s.artist || '',
+      s.folder || lastFolderOf(s.relativePath), s.relativePath || '',
+      s.durationMs || parseDurationMs(s.duration), s.addedAt || 0
+    ]);
+    return JSON.stringify({ v:2, rows:rows });
+  }
+
+  function mergeTrack(s) {
+    const o = overrides.get(s.id) || {};
+    const art = defaultCover(s.id);
+    const segs = splitRelPath(s.relativePath || '');
+    const folder = s.folder || (segs.length ? segs[segs.length - 1] : 'Phone Music');
+    const durationMs = s.durationMs || parseDurationMs(s.duration);
+    const t = {
+      id:s.id, mediaId:s.mediaId || 0, albumId:s.albumId || 0,
+      title:(o.customTitle && o.title) ? o.title : (s.title || 'Untitled'),
+      artist:(o.customArtist && o.artist) ? o.artist : (s.artist || 'Unknown'),
+      duration:s.duration || fmt(durationMs), durationMs:durationMs,
+      folder:folder, relativePath:s.relativePath || '',
+      folderPath:segs.length ? segs.join('/') : folder,
+      cover:o.customCover ? (o.cover || art) : art, autoCover:art, customCover:!!o.customCover,
+      url:s.playUrl || s.contentUrl || '', favorite:!!o.favorite, playCount:o.playCount || 0,
+      lyrics:o.lyrics || '', playlists:Array.isArray(o.playlists) ? o.playlists.slice() : [],
+      customTitle:!!o.customTitle, customArtist:!!o.customArtist, addedAt:s.addedAt || 0
+    };
+    t.cover = t.cover || art;
+    return t;
+  }
+
+  function applyLibrary(raw, showToast) {
+    const keepId = currentTrack() ? currentTrack().id : null;
+    const keepQueueIds = queueIndices.map((i) => tracks[i] && tracks[i].id).filter(Boolean);
+    const shared = tracks.filter((t) => t && String(t.id).indexOf('shared-') === 0);
+    const items = unpackLibrary(raw);
+    const merged = (Array.isArray(items) ? items : [])
+      .filter((s) => s && s.id && !hiddenIds.has(s.id))
+      .map(mergeTrack)
+      .sort((a, b) => String(a.title).localeCompare(String(b.title)));
+    tracks = merged.concat(shared);
+    byId.clear();
+    tracks.forEach((t) => byId.set(t.id, t));
+    buildFolders();
+    // Reopening the app should land on the song the user was listening to,
+    // not on the alphabetically first track. The native service can be gone,
+    // so the mini player only restores the selection; Play loads it again.
+    const last = readJson(LS.last, {});
+    let keep = keepId ? tracks.findIndex((t) => t.id === keepId) : -1;
+    if (keep < 0 && last && last.id) keep = tracks.findIndex((t) => t.id === last.id);
+    currentIndex = keep >= 0 ? keep : (tracks.length ? 0 : -1);
+    if (last && last.scope) playbackScope = last.scope;
+    if (last && Array.isArray(last.queue) && last.queue.length) {
+      const restored = last.queue.map((id) => tracks.findIndex((t) => t.id === id)).filter((i) => i >= 0);
+      if (restored.length) queueIndices = restored;
+    }
+    nativeTrackLoaded = false;
+    nativeDuration = currentIndex >= 0 && tracks[currentIndex] ? (tracks[currentIndex].durationMs || 0) : 0;
+    anchorNativeClock(0);
+    queueIndices = keepQueueIds.length
+      ? keepQueueIds.map((id) => tracks.findIndex((t) => t.id === id)).filter((i) => i >= 0)
+      : [];
+    if (shuffle) buildShuffleOrder(currentQueuePos());
+    syncPlaylistsFromTracks();
+    renderLimit = 60;
+    renderAll();
+    hydrateCovers();
+    if (showToast) toast('Scanned ' + merged.length + ' songs');
+  }
+
+  /** Instant startup: the previous MediaStore result is only tiny metadata. */
+  function loadCachedLibrary() {
+    let raw = localStorage.getItem(LS.library);
+    // One-time migration from the old, much larger object cache.
+    if (!raw) {
+      const legacy = localStorage.getItem(LS.legacyLibrary);
+      if (legacy) {
+        raw = packLibrary(jsonOr(legacy, []));
+        try { localStorage.setItem(LS.library, raw); localStorage.removeItem(LS.legacyLibrary); } catch (_) {}
+      }
+    }
+    if (!raw) return false;
+    try { applyLibrary(raw, false); return tracks.length > 0; }
+    catch (_) { return false; }
+  }
+
+  function scanLibrary(showToast) {
+    if (!IS_ANDROID || scanning) return;
+    if (!callA('hasAudioPermission', false)) {
+      callA('requestStoragePermission');
+      toast('Allow audio access to scan your songs');
+      return;
+    }
+    scanning = true;
+    try {
+      const raw = callA('getAudioLibrary', '[]');
+      // Store the compact row format, never the fat bridge JSON. A failed
+      // storage write (quota) must not stop the library from rendering.
+      const packed = packLibrary(jsonOr(raw, []));
+      try {
+        localStorage.setItem(LS.library, packed);
+        localStorage.setItem(LS.libraryAt, String(Date.now()));
+      } catch (_) {}
+      applyLibrary(packed, showToast);
+    } catch (_) { toast('Could not scan phone music'); }
+    finally { scanning = false; }
+  }
+
+  // Nested Android folders are real: Music/<Artist>/<Album>. Build a small
+  // tree so the Folders tab can open Music first, then an artist, instead of
+  // dumping every leaf folder in one flat list.
+  let folderTree = new Map();
+  function normFolderPath(value) {
+    return String(value == null ? '' : value).replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  }
+  function trackFolderPath(t) {
+    if (!t) return '';
+    return normFolderPath(t.folderPath || t.relativePath || t.folder || 'Phone Music') || 'Phone Music';
+  }
+  function buildFolders() {
+    folderTree = new Map();
+    function ensure(path) {
+      if (folderTree.has(path)) return folderTree.get(path);
+      const parts = path.split('/');
+      const node = {
+        path:path, name:parts[parts.length - 1],
+        parent:parts.length > 1 ? parts.slice(0, -1).join('/') : '',
+        directIds:[], allIds:[], kids:new Set()
+      };
+      folderTree.set(path, node);
+      if (node.parent) ensure(node.parent).kids.add(path);
+      return node;
+    }
+    tracks.forEach((t) => {
+      const path = trackFolderPath(t);
+      ensure(path).directIds.push(t.id);
+      // Every ancestor owns the song too, so "Add all songs" on Music covers
+      // every artist folder underneath it.
+      let walk = path;
+      const seen = new Set();
+      while (walk && !seen.has(walk)) {
+        seen.add(walk);
+        ensure(walk).allIds.push(t.id);
+        const cut = walk.lastIndexOf('/');
+        walk = cut > 0 ? walk.slice(0, cut) : '';
+      }
+    });
+    folders = Array.from(folderTree.values())
+      .filter((n) => !n.parent)
+      .map((n) => ({ name:n.name, path:n.path, ids:n.allIds }))
+      .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    const total = folderTree.size;
+    $('#folderCount').textContent = total + ' folder' + (total === 1 ? '' : 's') + ' on this phone';
+  }
+  function folderNode(path) { return folderTree.get(normFolderPath(path)) || null; }
+  function folderIds(path) {
+    const node = folderNode(path);
+    return node ? node.allIds.slice() : [];
+  }
+
+  function syncPlaylistsFromTracks() {
+    const known = new Set();
+    tracks.forEach((t) => (t.playlists || []).forEach((n) => known.add(n)));
+    playlists = playlists.filter((p) => p && p.name && (known.has(p.name) || (p.ids || []).length));
+    writeJson(LS.playlists, playlists);
+  }
+
+  function visibleTracks() {
+    let list = tracks.slice();
+    // Picking songs for a playlist detail must show the whole library here,
+    // not the (still empty) playlist we just created.
+    if (addToDetailMode) return list;
+    if (view === 'favorites') list = list.filter((t) => t.favorite);
+    else if (view.indexOf('pl:') === 0) {
+      const name = view.slice(3);
+      const pl = playlists.find((p) => p.name === name);
+      list = list.filter((t) => pl && (pl.ids || []).indexOf(t.id) >= 0);
+    } else if (view.indexOf('folder:') === 0) {
+      const path = normFolderPath(view.slice(7));
+      // Direct songs only. Child folders are shown as cards above the list, so
+      // opening "Music" never hides the artist folders inside it.
+      list = list.filter((t) => trackFolderPath(t) === path);
+    }
+    if (searchQuery) {
+      const q = normSearch(searchQuery);
+      list = list.filter((t) => normSearch(t.title).startsWith(q));
+    }
+    return list;
+  }
+
+  function renderChips() {
+    // A playlist detail is its own place. It never shows the Musics tab's
+    // All songs / Favorites chips.
+    if (playlistDetailName) { $('#filterChips').innerHTML = ''; return; }
+    const items = [{ name:'all', label:'All songs' }, { name:'favorites', label:'Favorites' }];
+    $('#filterChips').innerHTML = items.map((it) =>
+      '<button class="chip' + (view === it.name ? ' active' : '') + '" data-view="' + esc(it.name) + '">' + esc(it.label) + '</button>'
+    ).join('');
+  }
+
+  function paintCover(el, t) {
+    if (!el || !t) return;
+    const cover = (t.cover && t.cover.indexOf('data:image') === 0) ? t.cover : defaultCover(t.id);
+    // Remove the music-note placeholder once real artwork is painted, so the
+    // full-screen square shows only the album cover.
+    if (el.hasAttribute('data-icon')) {
+      el.removeAttribute('data-icon');
+      el.innerHTML = '';
+    }
+    el.style.backgroundImage = cssUrl(cover);
+  }
+
+  function trackListEl() { return playlistDetailName ? $('#plTrackList') : $('#trackList'); }
+
+  function renderTracks() {
+    // Keep the white chip highlight and Select-all state in sync with the view.
+    renderChips();
+    syncSelectAllButton();
+    const list = visibleTracks();
+    const shown = list.slice(0, renderLimit);
+    const activeId = currentTrack() ? currentTrack().id : null;
+    const box = trackListEl();
+    if (!box) return;
+    const count = list.length + ' song' + (list.length === 1 ? '' : 's');
+    if (playlistDetailName) {
+      $('#plDetailTitle').textContent = addToDetailMode
+        ? 'Add songs to ' + playlistDetailName : playlistDetailName;
+      $('#plDetailCount').textContent = addToDetailMode
+        ? 'Choose from all songs · ' + count : count + ' in this playlist';
+      $('#plDetailAddWrap').classList.toggle('hidden', addToDetailMode || playlistDetailName === 'Favorites');
+    } else {
+      $('#countLabel').textContent = count +
+        (tracks.length !== list.length ? ' / ' + tracks.length + ' total' : '');
+      const folderName = view.indexOf('folder:') === 0
+        ? (normFolderPath(view.slice(7)).split('/').pop() || 'Folders') : '';
+      $('#viewTitle').textContent = view === 'all' ? 'Musics'
+        : view === 'favorites' ? 'Favorites'
+        : folderName || view.slice(3);
+    }
+    const folderPath = view.indexOf('folder:') === 0 ? normFolderPath(view.slice(7)) : '';
+    const folderAdd = $('#folderAddBtn');
+    if (folderAdd) folderAdd.classList.toggle('hidden', !folderPath);
+    renderFolderChildren(folderPath);
+    if (!list.length) {
+      const node = folderPath ? folderNode(folderPath) : null;
+      if (node && node.kids.size) { box.innerHTML = ''; return; }
+      const msg = playlistDetailName
+        ? (addToDetailMode ? 'No songs on the phone yet.' : 'This playlist is empty. Tap + Add songs to choose from all songs.')
+        : (IS_ANDROID ? 'Allow audio access in Settings. Voice notes are skipped.' : 'Open this app on Android to scan your music.');
+      box.innerHTML = '<div class="empty"><span data-icon="music"></span><h3>No songs here yet</h3><p>' + msg + '</p></div>';
+      paintIcons(box);
+      return;
+    }
+    let html = shown.map((t) =>
+      '<div class="track' + (t.id === activeId ? ' active' : '') +
+        (selectionMode ? ' selectable' : '') +
+        (selectionMode && selected.has(t.id) ? ' selected' : '') + '" data-id="' + esc(t.id) + '">' +
+        '<div class="art-wrap">' +
+          '<div class="art" data-artid="' + esc(t.id) + '"></div>' +
+          (selectionMode && selected.has(t.id) ? '<span class="check-full">' + ICONS.check + '</span>' : '') +
+        '</div>' +
+        '<div class="track-info"><div class="track-title">' + esc(t.title) + '</div><div class="track-sub">' + esc(t.artist) + ' · ' + esc(t.duration) + '</div></div>' +
+        '<button class="icon-btn fav' + (t.favorite ? ' on' : '') + '" data-act="fav">' + (t.favorite ? ICONS.heartFill : ICONS.heart) + '</button>' +
+        '<button class="icon-btn" data-act="menu">' + ICONS.dots + '</button>' +
+      '</div>'
+    ).join('');
+    if (list.length > shown.length) html += '<button class="load-more" id="loadMore">Load more · ' + (list.length - shown.length) + ' left</button>';
+    box.innerHTML = html;
+    box.querySelectorAll('.art').forEach((el) => {
+      const t = byId.get(el.getAttribute('data-artid'));
+      if (t) paintCover(el, t);
+    });
+  }
+
+  function hydrateCovers() {
+    if (!IS_ANDROID || typeof A.getCoverArt !== 'function') return;
+    // The song the user was last listening to must get its artwork first, so the
+    // fullscreen backdrop is alive on a cold open instead of a dead gradient.
+    const active = currentTrack();
+    const targets = [];
+    if (active && (active.albumId || active.mediaId) && !active.customCover) targets.push(active);
+    visibleTracks().slice(0, renderLimit).forEach((t) => {
+      if (t && (t.albumId || t.mediaId) && !t.customCover && targets.indexOf(t) < 0) targets.push(t);
+    });
+    let i = 0;
+    function step() {
+      const box = trackListEl();
+      const batch = targets.slice(i, i + 3);
+      i += 3;
+      batch.forEach((t) => {
+        const before = t.cover;
+        ensureCover(t);
+        if (t.cover !== before) {
+          const el = box && box.querySelector('.art[data-artid="' + String(t.id).replace(/"/g, '') + '"]');
+          if (el) paintCover(el, t);
+          if (currentTrack() && currentTrack().id === t.id) { paintPlayerArt(); applyBackdrop(); }
+        }
+      });
+      if (i < targets.length) setTimeout(step, 55);
+    }
+    // Let the first list frame paint before any cover decoding begins.
+    setTimeout(step, 120);
+  }
+
+  function renderPlaylists() {
+    const q = normSearch(searchQuery || '');
+    const base = [{ name:'Favorites', ids:tracks.filter((t) => t.favorite).map((t) => t.id), builtin:true }]
+      .concat(playlists);
+    const filtered = q ? base.filter((p) => normSearch(p.name).indexOf(q) >= 0) : base;
+    const html = filtered.map((p) => {
+        const count = p.builtin ? p.ids.length : (p.ids || []).filter((id) => tracks.some((t) => t.id === id)).length;
+        let artStyle = '';
+        let artInner = '';
+        if (!p.builtin) {
+          if (p.cover && p.cover.indexOf('data:image') === 0) artStyle = ' style="background-image:' + cssUrl(p.cover) + '"';
+          else if (p.color) artStyle = ' style="background:linear-gradient(135deg,' + esc(p.color) + ',rgba(255,255,255,.16))"';
+          if (p.emoji) artInner = esc(p.emoji);
+        }
+        return '<div class="wide-card" data-pl="' + esc(p.name) + '">' +
+          '<span class="art"' + (p.builtin ? ' data-icon="heart"' : artStyle) + '>' + artInner + '</span>' +
+          '<span class="grow"><h3>' + esc(p.name) + '</h3><p>' + count + ' song' + (count === 1 ? '' : 's') + '</p></span>' +
+          (p.builtin ? '' : '<button class="icon-btn" data-plmenu="' + esc(p.name) + '">' + ICONS.dots + '</button>') + '</div>';
+      }).join('');
+    $('#playlistList').innerHTML = html;
+    paintIcons($('#playlistList'));
+  }
+
+  function renderFolderChildren(path) {
+    const box = $('#folderChildren');
+    if (!box) return;
+    if (!path) { box.innerHTML = ''; return; }
+    const node = folderNode(path);
+    const kids = node ? Array.from(node.kids).map(folderNode).filter(Boolean)
+      .sort((a, b) => String(a.name).localeCompare(String(b.name))) : [];
+    if (!kids.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="folder-crumb">' + esc(path.replace(/\//g, ' / ')) + '</div>' +
+      kids.map((f) =>
+        '<div class="wide-card" data-folder="' + esc(f.path) + '">' +
+          '<span class="art" data-icon="folder"></span>' +
+          '<span class="grow"><h3>' + esc(f.name) + '</h3><p>' + f.allIds.length + ' song' + (f.allIds.length === 1 ? '' : 's') + '</p></span>' +
+          '<button class="icon-btn" data-foldmenu="' + esc(f.path) + '">' + ICONS.dots + '</button>' +
+          '<span data-icon="chevron"></span></div>'
+      ).join('');
+    paintIcons(box);
+  }
+
+  function renderFolders() {
+    // Top level only (usually "Music"). Tapping it reveals the artist folders.
+    $('#folderList').innerHTML = folders.map((f) =>
+      '<div class="wide-card" data-folder="' + esc(f.path) + '">' +
+        '<span class="art" data-icon="folder"></span>' +
+        '<span class="grow"><h3>' + esc(f.name) + '</h3><p>' + f.ids.length + ' song' + (f.ids.length === 1 ? '' : 's') + '</p></span>' +
+        '<button class="icon-btn" data-foldmenu="' + esc(f.path) + '">' + ICONS.dots + '</button>' +
+        '<span data-icon="chevron"></span></div>'
+    ).join('');
+    paintIcons($('#folderList'));
+  }
+
+  function renderAll() { renderChips(); renderTracks(); renderPlaylists(); renderFolders(); updatePlayerUI(); paintPlayerArt(); }
+
+  function openFolder(path) {
+    const clean = normFolderPath(path);
+    if (!clean) return;
+    pushView('folder:' + clean);
+    updateSearchPlaceholder();
+    setTab('music');
+    renderLimit = 60;
+    renderTracks();
+    hydrateCovers();
+  }
+
+  let folderMenuPath = '';
+  function openFolderMenu(path) {
+    const node = folderNode(path);
+    if (!node) return;
+    folderMenuPath = node.path;
+    $('#folderMenuTitle').textContent = node.name;
+    $('#folderMenuSub').textContent = node.allIds.length + ' song' +
+      (node.allIds.length === 1 ? '' : 's') + ' in this folder and its subfolders';
+    $('#folderMenuModal').classList.remove('hidden');
+  }
+
+  function openPlaylistDetail(name) {
+    playlistDetailName = name;
+    view = name === 'Favorites' ? 'favorites' : 'pl:' + name;
+    updateSearchPlaceholder();
+    renderLimit = 60;
+    $('#playlistHome').classList.add('hidden');
+    $('#playlistDetail').classList.remove('hidden');
+    setTab('playlists');
+    renderTracks();
+    hydrateCovers();
+    syncSelectionBar();
+    $('#main').scrollTop = 0;
+  }
+
+  function closePlaylistDetail() {
+    if (!playlistDetailName) return;
+    if (selectionMode) exitSelection();
+    addToDetailMode = false;
+    returnTabAfterCommit = '';
+    returnPlaylistAfterCommit = '';
+    playlistDetailName = '';
+    view = 'all';
+    $('#playlistDetail').classList.add('hidden');
+    $('#playlistHome').classList.remove('hidden');
+    renderPlaylists();
+    renderTracks();
+  }
+
+  function setTab(next) {
+    // Leaving Playlists closes the playlist detail, so Musics always starts
+    // from All songs instead of inheriting a playlist filter.
+    if (next === 'music' && view.indexOf('folder:') === 0) view = 'all';
+    if (next !== 'playlists' && playlistDetailName) {
+      addToDetailMode = false;
+      playlistDetailName = '';
+      view = 'all';
+      $('#playlistDetail').classList.add('hidden');
+      $('#playlistHome').classList.remove('hidden');
+    }
+    // Never leave a half-finished selection (and its ticks) behind.
+    if (selectionMode && next !== tab) exitSelection();
+    tab = next;
+    updateSearchPlaceholder();
+    ['music','playlists','folders','settings'].forEach((name) => {
+      $('#tab' + name.charAt(0).toUpperCase() + name.slice(1)).classList.toggle('hidden', name !== tab);
+    });
+    $$('.nav button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    $('#main').scrollTop = 0;
+    if (tab === 'playlists') renderPlaylists();
+    if (tab === 'folders') renderFolders();
+    if (tab === 'settings') { applyBackdrop(); paintPlayTime(); }
+  }
+
+  function openSheet() {
+    const el = $('#playerSheet');
+    const t = currentTrack();
+    if (t) { ensureCover(t); applyBackdrop(); paintPlayerArt(); }
+    el.classList.remove('hidden', 'closing');
+    startWave();
+  }
+  function closeSheet() {
+    const el = $('#playerSheet');
+    if (el.classList.contains('hidden') || el.classList.contains('closing')) return;
+    el.classList.add('closing');
+    setTimeout(() => {
+      el.classList.add('hidden');
+      el.classList.remove('closing');
+      stopWave();
+    }, 165);
+  }
+
+  function playIndex(index, auto) {
+    if (index < 0 || index >= tracks.length) return;
+    if (!queueIndices.length) capturePlaybackScope();
+    if (!queueIndices.length && currentIndex >= 0) queueIndices = [currentIndex];
+    const prevIndex = currentIndex;
+    currentIndex = index;
+    syncQueueIndex(index);
+    const t = tracks[index];
+    // Remember the selection so reopening the app lands here, even if Android
+    // killed the playback service in the background.
+    writeJson(LS.last, { id:t.id, at:Date.now(), scope: playbackScope,
+      queue: queueIndices.map((i) => tracks[i] && tracks[i].id).filter(Boolean) });
+    const start = auto !== false;
+    lastNotifyBucket = -1;
+    if (nativeActive()) {
+      // Hand the service metadata + MediaStore ID only. It resolves the cover,
+      // opens the content:// URI itself and owns the MediaPlayer from here on.
+      anchorNativeClock(0);
+      nativeDuration = parseDurationMs(t.duration);
+      nativeLevels = null;
+      nativeTrackLoaded = true;
+      callA1('playbackLoad', JSON.stringify({
+        id:t.id, title:t.title, artist:t.artist, albumId:t.albumId || 0,
+        mediaId:t.mediaId || 0, uri:t.url, favorite:!!t.favorite,
+        playing:start, position:0, duration:nativeDuration,
+        volume:settings.volume ?? 100, eq:settings.eq,
+        fadeIn:Math.round(fadeInSeconds() * 1000),
+        fadeOut:Math.round(fadeOutSeconds() * 1000),
+        // The service fades the outgoing track over the final seconds; JS still
+        // owns which song comes next so the captured queue stays unchanged.
+        crossfade:Math.round((Number(settings.crossfade) || 0) * 1000)
+      }), '');
+      isPlaying = start;
+      if (start) nativeAnchorAt = performance.now();
+      document.body.classList.toggle('playing', start);
+    } else {
+      audio.src = t.url;
+      audio.load();
+      fadingOut = false;
+      if (start) playAudio();
+      else { isPlaying = false; document.body.classList.remove('playing'); }
+    }
+    // Cover decoding is deferred one frame so it cannot stall or crash the tap.
+    notifyMedia(t, start);
+    setTimeout(() => { ensureCover(t); applyBackdrop(); updatePlayerUI(); }, 0);
+    $$('#trackList .track, #plTrackList .track').forEach((el) => el.classList.toggle('active', el.getAttribute('data-id') === t.id));
+    updatePlayerUI();
+    animatePlayerSwap(prevIndex, index);
+  }
+
+  // The carousel and title fade/slide on every real move, so a swipe feels
+  // continuous instead of rebuilding the cards instantly.
+  function animatePlayerSwap(prevIndex, nextIndex) {
+    if (prevIndex === nextIndex) return;
+    const strip = $('#queueStrip');
+    const heroTitle = $('.hero-title');
+    const dir = nextIndex > prevIndex ? 'next' : 'prev';
+    if (strip) {
+      strip.classList.remove('swap-next', 'swap-prev');
+      void strip.offsetWidth;
+      strip.classList.add(dir === 'next' ? 'swap-next' : 'swap-prev');
+      setTimeout(() => strip.classList.remove('swap-next', 'swap-prev'), 380);
+    }
+    if (heroTitle) {
+      heroTitle.classList.remove('swap');
+      void heroTitle.offsetWidth;
+      heroTitle.classList.add('swap');
+      setTimeout(() => heroTitle.classList.remove('swap'), 360);
+    }
+  }
+
+  function playById(id) {
+    const i = tracks.findIndex((t) => t.id === id);
+    if (i < 0) return;
+    // Remember which list this song came from so the NOW PLAYING header can
+    // show the playlist/folder name instead of the track's own folder.
+    if (playlistDetailName) playbackScope = (playlistDetailName === 'Favorites' ? 'Favorites' : playlistDetailName);
+    else if (view.indexOf('pl:') === 0) playbackScope = view.slice(3);
+    else if (view.indexOf('folder:') === 0) { const p = view.slice(7).split('/').filter(Boolean); playbackScope = p.length ? p[p.length - 1] : 'Folder'; }
+    else playbackScope = 'All Tracks';
+    // Freeze the list the user is looking at. A playlist never leaks into
+    // All Songs when its last track finishes.
+    capturePlaybackScope();
+    // Like the PC player, choosing a song opens the full-screen player at once.
+    // Tapping the mini bar later reopens the same screen.
+    playIndex(i, true);
+    openSheet();
+  }
+
+  // Shuffle is a fixed, shuffled queue: every song in the current scope comes
+  // once before it repeats. Playback never escapes into All Songs.
+  function buildShuffleOrder(startPos) {
+    const len = queueLen();
+    shuffleOrder = Array.from({ length: len }, (_, i) => i);
+    for (let i = shuffleOrder.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = shuffleOrder[i];
+      shuffleOrder[i] = shuffleOrder[j];
+      shuffleOrder[j] = tmp;
+    }
+    if (startPos >= 0) {
+      const p = shuffleOrder.indexOf(startPos);
+      if (p > 0) { shuffleOrder.splice(p, 1); shuffleOrder.unshift(startPos); }
+    }
+    shufflePos = Math.max(0, shuffleOrder.indexOf(startPos));
+  }
+  function syncQueueIndex(index) {
+    if (!shuffle) return;
+    const pos = queueIndices.length ? queueIndices.indexOf(index) : index;
+    if (pos < 0) return;
+    if (!shuffleOrder.length || shuffleOrder.indexOf(pos) < 0) buildShuffleOrder(pos);
+    else shufflePos = shuffleOrder.indexOf(pos);
+  }
+  function queuedIndex() {
+    if (!queuedNextId) return -1;
+    const i = tracks.findIndex((t) => t.id === queuedNextId);
+    const cur = currentTrack();
+    return i >= 0 && (!cur || tracks[i].id !== cur.id) &&
+      (!queueIndices.length || queueIndices.indexOf(i) >= 0) ? i : -1;
+  }
+  function nextTrackIndex(stopAtEnd) {
+    if (!queueLen()) return -1;
+    const queued = queuedIndex();
+    if (queued >= 0) return queued;
+    return queueStepIndex(1, !!stopAtEnd);
+  }
+  function prevTrackIndex() {
+    if (!queueLen()) return -1;
+    return queueStepIndex(-1, false);
+  }
+  function queueTrackNext(id) {
+    if (!byId.has(id)) return;
+    queuedNextId = id;
+    updatePlayerUI();
+    const t = byId.get(id);
+    toast('Playing next: ' + t.title);
+  }
+  function nextTrack(auto) {
+    const next = nextTrackIndex(!!auto);
+    if (queuedNextId && next >= 0 && tracks[next] && tracks[next].id === queuedNextId) queuedNextId = null;
+    if (next >= 0) playIndex(next, auto !== false);
+  }
+
+  function prevTrack() {
+    if (!tracks.length) return;
+    if (playbackMs() > 4000) { seekToMs(0); return; }
+    const prev = prevTrackIndex();
+    if (prev >= 0 && prev !== currentIndex) playIndex(prev, true);
+  }
+
+  function togglePlay() {
+    if (!currentTrack()) return;
+    if (isPlaying) pauseAudio();
+    else playAudio();
+  }
+
+  // Follows the captured scope and shuffle order, looping without ever
+  // escaping into the rest of the library.
+  function upcomingIndices(limit) {
+    const out = [];
+    const len = queueLen();
+    if (!len || currentIndex < 0) return out;
+    const queued = queuedIndex();
+    if (queued >= 0) out.push(queued);
+    for (let step = 1; step <= len && out.length < limit; step++) {
+      const i = queueStepIndex(step, false);
+      if (i >= 0 && i < tracks.length && i !== currentIndex && out.indexOf(i) < 0) out.push(i);
+    }
+    return out.slice(0, limit);
+  }
+
+  function updateQueueStrip() {
+    const strip = $('#queueStrip');
+    if (!strip) return;
+    const t = currentTrack();
+    if (!t || currentIndex < 0) { strip.innerHTML = ''; return; }
+    // 3D Coverflow: five cards in a closed loop around the current song.
+    // The middle one is the playing song; the four around it are clickable and
+    // blurred. The artwork on every card is that song's own cover.
+    strip.innerHTML = [-2, -1, 0, 1, 2].map((pos) => {
+      const i = queueStepIndex(pos, false);
+      const song = tracks[i];
+      if (!song) {
+        return '<span class="cf-card is-empty" data-pos="' + pos + '" aria-hidden="true">' +
+          '<span class="cf-face"></span></span>';
+      }
+      const art = (song.cover && song.cover.indexOf('data:image') === 0) ? song.cover : defaultCover(song.id);
+      const style = ' style="--cf-art:' + cssUrl(art) + '"';
+      const faces = '<span class="cf-bloom"></span><span class="cf-face"></span>';
+      if (pos === 0) {
+        return '<div class="cf-card" data-pos="0" aria-current="true"' + style + ' title="' + esc(song.title) + '">' + faces + '</div>';
+      }
+      return '<button class="cf-card" data-pos="' + pos + '" data-qindex="' + i + '"' + style +
+        ' title="' + esc(song.title) + '">' + faces + '</button>';
+    }).join('');
+  }
+
+  function paintPlayerArt() {
+    const t = currentTrack();
+    if (!t) return;
+    paintCover($('#miniArt'), t);
+    // The coverflow cards own the artwork now; repaint the active face too.
+    updateQueueStrip();
+    updateCoverAccent(t);
+  }
+
+  function updatePlayerUI() {
+    const t = currentTrack();
+    const icon = isPlaying ? ICONS.pause : ICONS.play;
+    $('#miniPlay').innerHTML = icon;
+    $('#playBtn').innerHTML = icon;
+    const sb = $('#shuffleBtn'), rb = $('#repeatBtn');
+    sb.classList.toggle('mode-on', shuffle);
+    sb.setAttribute('aria-pressed', shuffle ? 'true' : 'false');
+    rb.classList.toggle('mode-on', repeatMode > 0);
+    rb.classList.toggle('mode-one', repeatMode === 2);
+    rb.setAttribute('aria-label',
+      repeatMode === 0 ? 'Repeat off' : repeatMode === 1 ? 'Repeat all' : 'Repeat one');
+    if (!t) {
+      $('#mini').classList.add('hidden');
+      $('#sheetTitle').textContent = '—';
+      $('#sheetArtist').textContent = '—';
+      $('#sheetFolder').textContent = 'Phone Music';
+      $('#queueStrip').innerHTML = '';
+      return;
+    }
+    $('#mini').classList.remove('hidden');
+    $('#miniTitle').textContent = t.title;
+    $('#miniArtist').textContent = t.artist;
+    $('#sheetTitle').textContent = t.title;
+    $('#sheetArtist').textContent = t.artist;
+    $('#sheetFolder').textContent = playbackScope || 'All Tracks';
+    $('#sheetFav').innerHTML = t.favorite ? ICONS.heartFill : ICONS.heart;
+    $('#sheetFav').style.color = t.favorite ? '#fff' : '';
+    $('#durTime').textContent = t.duration;
+    updateQueueStrip();
+    paintPlayerArt();
+  }
+
+  function updateProgress() {
+    const total = playbackDurationMs();
+    const pos = playbackMs();
+    if (total <= 0) return;
+    $('#seek').value = Math.max(0, Math.min(1000, Math.round((pos / total) * 1000)));
+    $('#curTime').textContent = fmt(pos);
+    $('#durTime').textContent = fmt(total);
+    // The native service posts its own progress tick and MediaSession state.
+    if (nativeActive()) return;
+    // Move only the notification progress bar. Full notifyMedia() (metadata,
+    // cover decode, MediaSession rebuild) stays on play/pause/song changes.
+    const notifyBucket = Math.floor(pos / 2000);
+    if (currentTrack() && notifyBucket !== lastNotifyBucket && IS_ANDROID &&
+        typeof A.notifyProgress === 'function') {
+      lastNotifyBucket = notifyBucket;
+      try { A.notifyProgress(pos, total); } catch (_) {}
+    }
+    // Real crossfade: fade the current track out over its final seconds,
+    // then playIndex() restores gain to 1 for the next song.
+    const sec = Number(settings.crossfade) || 0;
+    const remaining = (total - pos) / 1000;
+    if (sec > 0 && remaining <= sec && remaining > 0.05 && !fadingOut && fadeNode && audioCtx) {
+      fadingOut = true;
+      try {
+        fadeNode.gain.cancelScheduledValues(audioCtx.currentTime);
+        fadeNode.gain.setValueAtTime(Math.max(0.01, fadeNode.gain.value), audioCtx.currentTime);
+        fadeNode.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + Math.max(0.1, remaining));
+      } catch (_) {}
+    }
+  }
+
+  let waveRAF = 0;
+  let waveLast = 0;
+  const waveBars = [];
+  const waveLevels = [];
+  function initWave() {
+    const el = $('#wave');
+    const n = 48;
+    el.innerHTML = Array.from({ length:n }, () => '<i></i>').join('');
+    Array.from(el.children).forEach((bar) => {
+      bar.style.setProperty('--l', '0.08');
+      waveBars.push(bar); waveLevels.push(0.08);
+    });
+  }
+  function updateWave(now) {
+    if (!waveRAF) return;
+    const dt = Math.min(50, now - waveLast || 16.7);
+    waveLast = now;
+    // One RAF drives both the wave and the interpolated seek clock, so every
+    // display refresh rate (60/90/120 Hz) gets the same smooth motion.
+    if (nativeActive() && isPlaying) updateProgress();
+    const nativeLive = nativeActive() && isPlaying && !!currentTrack() &&
+      Array.isArray(nativeLevels) && nativeLevels.length > 0;
+    const live = nativeLive ||
+      (!nativeActive() && !!(analyser && freqData && isPlaying && currentTrack()));
+    if (!nativeLive && live) analyser.getByteFrequencyData(freqData);
+    const bins = freqData ? freqData.length : 1024;
+    const nyquist = audioCtx ? audioCtx.sampleRate / 2 : 24000;
+    const minHz = 100;
+    const maxHz = Math.min(16500, nyquist * 0.95);
+    const n = waveBars.length;
+    for (let i = 0; i < n; i++) {
+      // Log-spaced bands, like the Rainmeter 121-band AudioLevel measure.
+      const hz = minHz * Math.pow(maxHz / minHz, i / Math.max(1, n - 1));
+      const bin = Math.min(bins - 1, Math.max(1, Math.round(hz / nyquist * bins)));
+      let sum = 0, count = 0;              // AverageSize=6 in the .ini
+      if (!nativeLive && live) {
+        for (let b = bin - 2; b <= bin + 2; b++) {
+          if (b >= 0 && b < bins) { sum += freqData[b]; count++; }
+        }
+      }
+      let raw = 0.08;
+      if (nativeLive) raw = Math.max(0.04, Math.min(1, (Number(nativeLevels[i]) || 8) / 255));
+      else if (live && count) raw = sum / (count * 255);
+      const tilt = 0.62 + 0.38 * Math.pow(1 - i / Math.max(1, n - 1), 0.55);
+      const target = Math.max(0.07, Math.min(1,
+        (live ? Math.pow(raw, 1.35) * 1.65 : 0.16) * tilt + 0.05));
+      // Fast attack, slower decay — the "FFT attack/decay" feel of the skin.
+      const ease = target > waveLevels[i]
+        ? 1 - Math.pow(0.55, dt / 16.67)
+        : 1 - Math.pow(0.88, dt / 16.67);
+      waveLevels[i] += (target - waveLevels[i]) * ease;
+      waveBars[i].style.setProperty('--l', waveLevels[i].toFixed(3));
+    }
+    waveRAF = requestAnimationFrame(updateWave);
+  }
+  function startWave() { if (waveRAF) return; waveLast = performance.now(); waveRAF = requestAnimationFrame(updateWave); }
+  function stopWave() { if (waveRAF) cancelAnimationFrame(waveRAF); waveRAF = 0; }
+
+  function toggleFavorite(id) {
+    const t = byId.get(id);
+    if (!t) return;
+    t.favorite = !t.favorite;
+    saveOverride(t);
+    renderTracks(); renderPlaylists(); updatePlayerUI();
+    if (currentTrack() && currentTrack().id === t.id) notifyMedia(t, isPlaying);
+    toast(t.favorite ? 'Added to Favorites' : 'Removed from Favorites');
+  }
+
+  function syncSelectAllButton() {
+    const btn = $('#navSelect [data-sel="all"]');
+    if (!btn) return;
+    const list = visibleTracks();
+    const allOn = list.length > 0 && list.every((t) => selected.has(t.id));
+    btn.classList.toggle('active', allOn);
+    btn.setAttribute('aria-pressed', allOn ? 'true' : 'false');
+  }
+  // The active glow follows the armed action, exactly like the normal tabs.
+  function syncSelectionBar() {
+    syncSelectAllButton();
+    const plBtn = $('#navSelect [data-sel="playlist"]');
+    if (plBtn) {
+      plBtn.classList.toggle('active', !!pendingPlaylistTarget);
+      plBtn.setAttribute('aria-pressed', pendingPlaylistTarget ? 'true' : 'false');
+    }
+    // Small glass counter: appears the moment Select is tapped and counts up.
+    const counter = $('#selCounter');
+    if (counter) counter.classList.toggle('hidden', !selectionMode);
+    const mini = $('#mini');
+    if (mini) mini.classList.toggle('hidden', selectionMode || !currentTrack());
+    if (!counter) return;
+    if (!selectionMode) return;
+    const n = selected.size;
+    const num = $('#selCount'), label = $('#selCountLabel');
+    if (num) num.textContent = String(n);
+    if (label) label.textContent = n === 1 ? 'song selected' : 'songs selected';
+    const addBtn = $('#selAddBtn');
+    if (addBtn) addBtn.classList.toggle('hidden', !pendingPlaylistTarget);
+  }
+  // "Done" and the bottom "Add to playlist" button must both finish the same
+  // job. Previously Done only closed selection and dropped the chosen songs.
+  function commitSelectionToTarget() {
+    if (!pendingPlaylistTarget) return false;
+    if (!selected.size) { toast('Select songs first'); return false; }
+    const name = pendingPlaylistTarget;
+    const backTab = returnTabAfterCommit;
+    const backPlaylist = returnPlaylistAfterCommit;
+    returnTabAfterCommit = '';
+    returnPlaylistAfterCommit = '';
+    // Clear the picker first so addIdsToPlaylist() renders the real playlist
+    // contents, not the temporary "all songs" view.
+    addToDetailMode = false;
+    addIdsToPlaylist(Array.from(selected), name);
+    pendingPlaylistTarget = '';
+    exitSelection();
+    if (backTab) {
+      setTab(backTab);
+      if (backPlaylist) openPlaylistDetail(backPlaylist);
+    }
+    toast('Added to ' + name);
+    return true;
+  }
+  function addSongsToOpenPlaylist(name) {
+    pendingPlaylistTarget = name;
+    returnTabAfterCommit = 'playlists';
+    returnPlaylistAfterCommit = name;
+    // Stay inside the Playlists tab, but show the whole library so the user
+    // can scroll and tick any song to add to this new playlist.
+    addToDetailMode = true;
+    renderLimit = 60;
+    enterSelection(null);
+    toast('Tick songs to add to ' + name);
+  }
+
+  function enterSelection(id) {
+    selectionMode = true;
+    selected.clear();
+    if (id) selected.add(id);
+    const sb1 = $('#selectBtn'); if (sb1) sb1.textContent = 'Done';
+    const pb1 = $('#plSelectBtn'); if (pb1) pb1.textContent = 'Done';
+    $('#navTabs').classList.add('hidden');
+    $('#navSelect').classList.remove('hidden');
+    paintIcons($('#navSelect'));
+    clearTickMarks();
+    renderTracks();
+    syncSelectionBar();
+  }
+  function exitSelection() {
+    selectionMode = false;
+    selected.clear();
+    pendingPlaylistTarget = '';
+    returnTabAfterCommit = '';
+    returnPlaylistAfterCommit = '';
+    addToDetailMode = false;
+    if (playlistDetailName) {
+      view = playlistDetailName === 'Favorites' ? 'favorites' : 'pl:' + playlistDetailName;
+    }
+    const sb2 = $('#selectBtn'); if (sb2) sb2.textContent = 'Select';
+    const pb2 = $('#plSelectBtn'); if (pb2) pb2.textContent = 'Select';
+    $('#navSelect').classList.add('hidden');
+    $('#navTabs').classList.remove('hidden');
+    clearTickMarks();
+    renderTracks();
+    syncSelectionBar();
+  }
+  // A tick belongs to the list the user is actually looking at. Searching both
+  // lists used to paint playlist ticks onto the hidden Musics rows, which made
+  // the playlist look empty and leaked selections into the other tab.
+  function clearTickMarks() {
+    $$('#trackList .track, #plTrackList .track').forEach((r) => {
+      r.classList.remove('selected');
+      const old = r.querySelector('.check-full');
+      if (old) old.remove();
+    });
+  }
+  function toggleSelected(id) {
+    if (selected.has(id)) selected.delete(id); else selected.add(id);
+    const on = selected.has(id);
+    const box = trackListEl();
+    const row = box ? Array.from(box.querySelectorAll('.track')).find((el) => el.getAttribute('data-id') === String(id)) : null;
+    if (row) {
+      row.classList.toggle('selected', on);
+      const wrap = row.querySelector('.art-wrap');
+      const old = wrap && wrap.querySelector('.check-full');
+      if (old) old.remove();
+      if (on && wrap) wrap.insertAdjacentHTML('beforeend', '<span class="check-full">' + ICONS.check + '</span>');
+    }
+    syncSelectionBar();
+  }
+  function deleteSelected() {
+    if (pendingPlaylistTarget) { toast('Use Cancel to stop adding songs'); return; }
+    if (!selected.size) return;
+    let message = 'Removed from library';
+    if (playlistDetailName === 'Favorites') {
+      tracks.forEach((t) => { if (selected.has(t.id)) t.favorite = false; });
+      message = 'Removed from Favorites';
+    } else if (playlistDetailName) {
+      const name = playlistDetailName;
+      const pl = playlists.find((p) => p.name === name);
+      if (pl) pl.ids = (pl.ids || []).filter((id) => !selected.has(id));
+      tracks.forEach((t) => { if (selected.has(t.id)) t.playlists = t.playlists.filter((n) => n !== name); });
+      message = 'Removed from ' + name;
+    } else if (view.indexOf('pl:') === 0) {
+      const name = view.slice(3);
+      const pl = playlists.find((p) => p.name === name);
+      if (pl) pl.ids = (pl.ids || []).filter((id) => !selected.has(id));
+      tracks.forEach((t) => { if (selected.has(t.id)) t.playlists = t.playlists.filter((n) => n !== name); });
+      message = 'Removed from ' + name;
+    } else {
+      selected.forEach((id) => { if (String(id).indexOf('ms-') === 0) hiddenIds.add(id); });
+      tracks = tracks.filter((t) => !selected.has(t.id));
+      byId.clear(); tracks.forEach((t) => byId.set(t.id, t));
+      buildFolders();
+      if (currentTrack() && selected.has(currentTrack().id)) { pauseAudio(); currentIndex = tracks.length ? 0 : -1; }
+    }
+    writeJson(LS.hidden, Array.from(hiddenIds));
+    writeJson(LS.playlists, playlists);
+    tracks.forEach(saveOverride);
+    exitSelection();
+    renderAll();
+    toast(message);
+  }
+
+  function addIdsToPlaylist(ids, name) {
+    const clean = String(name || '').trim();
+    if (!clean) return null;
+    let pl = playlists.find((p) => p.name.toLowerCase() === clean.toLowerCase());
+    if (!pl) { pl = { name:clean, ids:[], cover:'', color:'', emoji:'' }; playlists.push(pl); }
+    // A playlist borrows the cover of its first added song so it is never
+    // left with an empty artwork tile.
+    if (!pl.cover && ids.length) {
+      const first = byId.get(ids[0]);
+      if (first && first.cover && String(first.cover).indexOf('data:image') === 0) pl.cover = first.cover;
+    }
+    ids.forEach((id) => {
+      if (pl.ids.indexOf(id) < 0) pl.ids.push(id);
+      const t = byId.get(id);
+      if (t && t.playlists.indexOf(pl.name) < 0) { t.playlists.push(pl.name); saveOverride(t); }
+    });
+    writeJson(LS.playlists, playlists);
+    renderAll();
+    return pl;
+  }
+  function removeIdsFromPlaylist(ids, name) {
+    const pl = playlists.find((p) => p.name === name);
+    if (!pl) return;
+    pl.ids = (pl.ids || []).filter((id) => ids.indexOf(id) < 0);
+    ids.forEach((id) => {
+      const t = byId.get(id);
+      if (t) { t.playlists = t.playlists.filter((n) => n !== name); saveOverride(t); }
+    });
+    writeJson(LS.playlists, playlists);
+    renderAll();
+  }
+  function openPlaylistModal(ids) {
+    playlistTargetIds = ids.slice();
+    $('#playlistModalTitle').textContent = ids.length > 1 ? 'Add ' + ids.length + ' songs to playlist' : 'Add to playlist';
+    $('#playlistName').value = '';
+    $('#playlistModal').classList.remove('hidden');
+    setTimeout(() => $('#playlistName').focus(), 40);
+  }
+  function commitPlaylist() {
+    const name = ($('#playlistName').value || '').trim();
+    const pl = addIdsToPlaylist(playlistTargetIds, name);
+    if (!pl) { toast('Enter a playlist name'); return; }
+    $('#playlistModal').classList.add('hidden');
+    exitSelection();
+    toast('Added to ' + pl.name);
+  }
+
+  function openPicker(mode, ids, source) {
+    pickerMode = mode;
+    playlistTargetIds = (ids || []).slice();
+    $('#pickerTitle').textContent = mode === 'remove' ? 'Remove from playlist' : 'Add to playlist';
+    $('#pickerSub').textContent = mode === 'remove'
+      ? 'Choose the playlist these songs are in.'
+      : 'Choose one of your playlists.';
+    $('#pickerNewWrap').classList.toggle('hidden', mode === 'remove');
+    let names = (playlists || []).map((p) => p.name);
+    if (mode === 'remove') {
+      names = names.filter((n) => {
+        const p = playlists.find((x) => x.name === n);
+        return p && (p.ids || []).some((id) => playlistTargetIds.indexOf(id) >= 0);
+      });
+      if (source && names.indexOf(source) < 0) names.push(source);
+    }
+    $('#pickerList').innerHTML = names.length
+      ? names.map((n) => '<button data-plname="' + esc(n) + '">' + esc(n) + '</button>').join('')
+      : '<button disabled>' + (mode === 'remove' ? 'Not in any playlist yet' : 'No playlists yet — create one below') + '</button>';
+    $('#playlistPickerModal').classList.remove('hidden');
+  }
+  function pickerCreate() {
+    if (pickerMode !== 'add') return;
+    const name = ($('#pickerNewName').value || '').trim();
+    const pl = addIdsToPlaylist(playlistTargetIds, name);
+    if (!pl) { toast('Enter a playlist name'); return; }
+    $('#pickerNewName').value = '';
+    $('#playlistPickerModal').classList.add('hidden');
+    exitSelection();
+    toast('Added to ' + pl.name);
+  }
+
+  function openTrackMenu(id) {
+    const t = byId.get(id);
+    if (!t) return;
+    menuTrackId = id;
+    $('#trackMenuTitle').textContent = t.title;
+    $('#trackMenuSub').textContent = t.artist + ' · ' + t.duration;
+    const contextual = !!playlistDetailName || view.indexOf('folder:') === 0 || view.indexOf('pl:') === 0;
+    $('#menuRemove').hidden = !contextual;
+    $('#trackMenuModal').classList.remove('hidden');
+  }
+
+  function openRename(id) {
+    const t = byId.get(id);
+    if (!t) return;
+    editTrackId = id;
+    $('#renameTitle').value = t.title;
+    $('#renameArtist').value = t.artist;
+    $('#renamePreview').style.backgroundImage = cssUrl(t.cover || defaultCover(t.id));
+    $('#renameModal').classList.remove('hidden');
+  }
+  window.roo7OnPickedImage = function (dataUrl) {
+    if (!dataUrl) return;
+    if (editPlaylistName) {
+      const pl = playlists.find((p) => p.name === editPlaylistName);
+      if (pl) {
+        pl.cover = dataUrl;
+        $('#plPreview').style.backgroundImage = cssUrl(dataUrl);
+        $('#plPreview').textContent = '';
+        $('#plEmoji').value = '';
+        writeJson(LS.playlists, playlists);
+        toast('Playlist cover updated');
+      }
+      return;
+    }
+    if (!editTrackId) return;
+    const t = byId.get(editTrackId);
+    if (!t) return;
+    t.cover = dataUrl;
+    t.customCover = true;
+    $('#renamePreview').style.backgroundImage = cssUrl(dataUrl);
+    saveOverride(t);
+    toast('Cover updated');
+  };
+  window.roo7OnPickedBackdrop = function (dataUrl) {
+    pickingBackdrop = false;
+    if (!dataUrl || String(dataUrl).indexOf('data:image') !== 0) return;
+    // Let the user frame the image before it becomes the backdrop.
+    openCrop(dataUrl);
+  };
+  function saveRename() {
+    const t = byId.get(editTrackId);
+    if (!t) return;
+    const title = ($('#renameTitle').value || '').trim();
+    const artist = ($('#renameArtist').value || '').trim();
+    if (title) { t.title = title; t.customTitle = true; }
+    if (artist) { t.artist = artist; t.customArtist = true; }
+    saveOverride(t);
+    $('#renameModal').classList.add('hidden');
+    if (currentTrack() && currentTrack().id === t.id) { updatePlayerUI(); applyBackdrop(); notifyMedia(t, isPlaying); }
+    renderAll();
+    toast('Song details saved');
+  }
+
+  function openPlaylistMenu(name) {
+    playlistMenuName = name;
+    const pl = playlists.find((p) => p.name === name);
+    const count = pl ? (pl.ids || []).length : 0;
+    $('#playlistMenuTitle').textContent = name;
+    $('#playlistMenuSub').textContent = count + ' song' + (count === 1 ? '' : 's');
+    $('#playlistMenuModal').classList.remove('hidden');
+  }
+
+  function paintPlaylistColors(active) {
+    $('#plColors').innerHTML = PL_COLORS.map((c) =>
+      '<button type="button" class="pl-color' + (c === active ? ' active' : '') +
+      '" data-color="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>'
+    ).join('');
+  }
+  function paintPlaylistPreview(pl) {
+    const el = $('#plPreview');
+    el.style.cssText = '';
+    el.textContent = pl.emoji || '';
+    if (pl.cover && pl.cover.indexOf('data:image') === 0) el.style.backgroundImage = cssUrl(pl.cover);
+    else el.style.background = pl.color
+      ? 'linear-gradient(135deg,' + pl.color + ',rgba(255,255,255,.16))'
+      : 'rgba(255,255,255,.08)';
+  }
+  function openPlaylistCustom(name) {
+    const pl = playlists.find((p) => p.name === name);
+    if (!pl) return;
+    editPlaylistName = name;
+    $('#plName').value = pl.name;
+    $('#plEmoji').value = pl.emoji || '';
+    paintPlaylistColors(pl.color || PL_COLORS[0]);
+    paintPlaylistPreview(pl);
+    $('#playlistCustomModal').classList.remove('hidden');
+  }
+  function savePlaylistCustom() {
+    const pl = playlists.find((p) => p.name === editPlaylistName);
+    if (!pl) return;
+    const oldName = pl.name;
+    const clean = ($('#plName').value || '').trim();
+    const newName = clean || oldName;
+    if (playlists.some((p) => p !== pl && p.name.toLowerCase() === newName.toLowerCase())) {
+      toast('That playlist name is already used');
+      return;
+    }
+    pl.name = newName;
+    pl.emoji = ($('#plEmoji').value || '').trim();
+    const active = $('#plColors .pl-color.active');
+    pl.color = active ? active.dataset.color : '';
+    if (newName !== oldName) {
+      tracks.forEach((t) => {
+        if ((t.playlists || []).indexOf(oldName) >= 0) {
+          t.playlists = t.playlists.map((n) => n === oldName ? newName : n);
+          saveOverride(t);
+        }
+      });
+      if (view === 'pl:' + oldName) view = 'pl:' + newName;
+      viewStack = viewStack.map((v) => v && v.view === 'pl:' + oldName
+        ? Object.assign({}, v, { view:'pl:' + newName }) : v);
+      if (pendingPlaylistTarget === oldName) pendingPlaylistTarget = newName;
+      if (playlistMenuName === oldName) playlistMenuName = newName;
+    }
+    writeJson(LS.playlists, playlists);
+    $('#playlistCustomModal').classList.add('hidden');
+    editPlaylistName = '';
+    renderAll();
+    toast('Playlist saved');
+  }
+
+  function openShared(uri) {
+    if (!uri) return;
+    const name = callA1('getSharedAudioName', '', 'Shared song') || 'Shared song';
+    const clean = String(name).replace(/\.[^.]+$/, '').trim() || 'Shared song';
+    const id = 'shared-' + String(uri).replace(/[^a-zA-Z0-9]/g, '').slice(-40);
+    let t = byId.get(id);
+    if (!t) {
+      t = { id:id, title:clean, artist:'Shared audio', duration:'0:00', folder:'Shared',
+        cover:defaultCover(id), url:uri, favorite:false, playCount:0, lyrics:'', playlists:[] };
+      tracks.unshift(t);
+      byId.set(id, t);
+      buildFolders();
+    }
+    view = 'all';
+    setTab('music');
+    renderTracks();
+    playById(id);
+    toast('Playing ' + clean);
+  }
+
+  function pushView(next) { viewStack.push({ tab:tab, view:view }); view = next; }
+
+  window.roo7OnPermissionResult = function (granted) {
+    if (granted) scanLibrary(true);
+    else toast('Allow audio access in Settings to scan songs');
+  };
+  window.roo7OnOpenAudio = function (uri) { openShared(uri); };
+
+  window.roo7OnBack = function () {
+    if (!$('#playerSheet').classList.contains('hidden')) { closeSheet(); return true; }
+    const openModals = $$('.modal:not(.hidden)');
+    if (openModals.length) { openModals[openModals.length - 1].classList.add('hidden'); return true; }
+    if (!$('#volPanel').classList.contains('hidden')) { $('#volPanel').classList.add('hidden'); return true; }
+    if (selectionMode) { exitSelection(); return true; }
+    if (playlistDetailName) { closePlaylistDetail(); return true; }
+    if (!$('#searchWrap').classList.contains('hidden')) {
+      $('#searchWrap').classList.add('hidden');
+      $('#searchInput').value = '';
+      searchQuery = '';
+      renderLimit = 60;
+      renderTracks();
+      return true;
+    }
+    if (view !== 'all') {
+      const prev = viewStack.pop();
+      view = prev && prev.view ? prev.view : 'all';
+      if (prev && prev.tab) setTab(prev.tab);
+      renderLimit = 60;
+      renderTracks();
+      hydrateCovers();
+      return true;
+    }
+    if (tab !== 'music') { setTab('music'); return true; }
+    if (backArmed && Date.now() - backArmed < 2400) {
+      callA('closeApp', '');
+      return true;
+    }
+    backArmed = Date.now();
+    toast('Press Back again to exit');
+    clearTimeout(backTimer);
+    backTimer = setTimeout(() => { backArmed = false; }, 2400);
+    return true;
+  };
+
+  function bind() {
+    document.addEventListener('contextmenu', (e) => {
+      if (!e.target.closest('input,textarea')) e.preventDefault();
+    });
+    paintIcons();
+    $('#headerMark').innerHTML = markImage();
+    $('#splashMark').innerHTML = markImage();
+    initWave();
+    buildEqGrid();
+    buildEqPresets();
+    applyVolume();
+    applyEq();
+    applyTheme();
+    applyUiScale();
+    paintPlayTime();
+    startPlayClock();
+    // applyBackdrop() decodes the three preset images; defer it until the first
+    // list frame is on screen so the app feels open immediately.
+    setTimeout(applyBackdrop, 80);
+    $$('[data-close]').forEach((b) => b.addEventListener('click', () => $('#' + b.dataset.close).classList.add('hidden')));
+    $$('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); }));
+
+    $$('#navTabs button').forEach((b) => b.addEventListener('click', () => {
+      // Tapping the Playlists tab itself always returns to the playlist list.
+      if (b.dataset.tab === 'playlists' && tab === 'playlists') closePlaylistDetail();
+      setTab(b.dataset.tab);
+    }));
+    $('#navSelect').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sel]');
+      if (!btn) return;
+      const act = btn.dataset.sel;
+      if (act === 'cancel') { exitSelection(); return; }
+      if (act === 'all') {
+        pulseGlow(btn);
+        const list = visibleTracks();
+        const allOn = list.length > 0 && list.every((t) => selected.has(t.id));
+        if (allOn) {
+          selected.clear();
+          toast('Select all off');
+        } else {
+          list.forEach((t) => selected.add(t.id));
+          toast('All songs selected');
+        }
+        syncSelectionBar();
+        renderTracks();
+        return;
+      }
+      if (act === 'delete') { pulseGlow(btn); deleteSelected(); return; }
+      if (act === 'playlist') {
+        pulseGlow(btn);
+        if (pendingPlaylistTarget) commitSelectionToTarget();
+        else openPicker('add', Array.from(selected));
+      }
+    });
+    function updateSearchPlaceholder() {
+      const input = $('#searchInput');
+      if (!input) return;
+      let label = 'song titles';
+      if (tab === 'playlists' && !playlistDetailName) label = 'playlists';
+      else if (playlistDetailName) label = 'songs in this playlist';
+      else if (view && view.indexOf('folder:') === 0) label = 'folders and songs';
+      else if (tab === 'folders') label = 'folders';
+      input.placeholder = 'Search ' + label + '…';
+    }
+    $('#searchToggle').addEventListener('click', () => {
+      const w = $('#searchWrap');
+      w.classList.toggle('hidden');
+      updateSearchPlaceholder();
+      if (!w.classList.contains('hidden')) $('#searchInput').focus();
+    });
+    // Keep the placeholder in sync when the view changes.
+    const _origSetTab = setTab;
+    // (placeholder is refreshed on toggle; also refresh on tab/view switches below)
+    let searchTimer = null;
+    $('#searchInput').addEventListener('input', (e) => {
+      clearTimeout(searchTimer);
+      const value = e.target.value.trim();
+      searchTimer = setTimeout(() => {
+        searchQuery = value;
+        renderLimit = 60;
+        if (tab === 'playlists') renderPlaylists();
+        else renderTracks();
+        hydrateCovers();
+      }, 180);
+    });
+    $('#rescanRow').addEventListener('click', () => scanLibrary(true));
+    $('#notificationRow').addEventListener('click', () => callA('openNotificationSettings', ''));
+    $('#eqRow').addEventListener('click', openEq);
+    $('#sheetEqBtn').addEventListener('click', openEq);
+    $('#eqGrid').addEventListener('input', (e) => {
+      const slider = e.target.closest('[data-eq]');
+      if (!slider) return;
+      const i = Number(slider.dataset.eq);
+      settings.eq[i] = Number(slider.value);
+      settings.eqPreset = 'Custom';
+      const out = $('#eqOut' + i);
+      if (out) out.textContent = slider.value;
+      updateEqPresetUI();
+      applyEq();
+    });
+    $('#eqPresets').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-eqpreset]');
+      if (!b) return;
+      const p = EQ_PRESETS[Number(b.dataset.eqpreset)];
+      if (p) {
+        b.classList.remove('pulse');
+        void b.offsetWidth;
+        b.classList.add('pulse');
+        applyEqPreset(p);
+      }
+    });
+    $('#eqReset').addEventListener('click', () => {
+      settings.eq = [0,0,0,0,0];
+      settings.eqPreset = 'Normal';
+      buildEqGrid();
+      updateEqPresetUI();
+      applyEq();
+      toast('Equalizer reset');
+    });
+    $('#aboutBtn').addEventListener('click', openAbout);
+    $('#aboutRow').addEventListener('click', openAbout);
+    $('#newPlaylistBtn').addEventListener('click', () => openPlaylistModal([]));
+    $('#savePlaylist').addEventListener('click', commitPlaylist);
+    $('#playlistName').addEventListener('keydown', (e) => { if (e.key === 'Enter') commitPlaylist(); });
+
+    $('#filterChips').addEventListener('click', (e) => {
+      const add = e.target.closest('[data-act="add-to-playlist"]');
+      if (add) { addSongsToOpenPlaylist(view.slice(3)); return; }
+      const chip = e.target.closest('[data-view]');
+      if (!chip) return;
+      view = chip.dataset.view;
+      exitSelection();
+      setTab('music');
+      renderLimit = 60;
+      renderTracks();
+      hydrateCovers();
+    });
+
+    function onSelectButton() {
+      if (!selectionMode) { enterSelection(null); return; }
+      if (!commitSelectionToTarget()) exitSelection();
+    }
+    const sb3 = $('#selectBtn'); if (sb3) sb3.addEventListener('click', onSelectButton);
+    const pb3 = $('#plSelectBtn'); if (pb3) pb3.addEventListener('click', onSelectButton);
+    $('#plDetailBack').addEventListener('click', closePlaylistDetail);
+    $('#plDetailAddBtn').addEventListener('click', () => addSongsToOpenPlaylist(playlistDetailName));
+    const selAddBtn = $('#selAddBtn');
+    if (selAddBtn) selAddBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selAddBtn.classList.remove('pulse');
+      void selAddBtn.offsetWidth;
+      selAddBtn.classList.add('pulse');
+      if (!selected.size) { toast('Select songs first'); return; }
+      commitSelectionToTarget();
+    });
+
+    // Both song containers share the same long-press / click handling, so a
+    // playlist detail opened inside the Playlists tab behaves like the main list.
+    const lists = [$('#trackList'), $('#plTrackList')].filter(Boolean);
+    lists.forEach((list) => {
+      if (!list) return;
+      let pressTimer = null;
+      let longPressed = false;
+      list.addEventListener('pointerdown', (e) => {
+        const row = e.target.closest('.track');
+        if (!row || selectionMode) return;
+        longPressed = false;
+        pressTimer = setTimeout(() => {
+          longPressed = true;
+          suppressClick = true;
+          enterSelection(row.dataset.id);
+          pressTimer = null;
+        }, 480);
+      }, { passive:true });
+      ['pointerup','pointercancel','pointerleave'].forEach((ev) => list.addEventListener(ev, () => {
+        if (pressTimer) clearTimeout(pressTimer);
+        pressTimer = null;
+        // A cancelled/aborted long-press must never leave the click suppressed.
+        if (ev !== 'pointerup' && longPressed) { suppressClick = false; longPressed = false; }
+        if (ev === 'pointerup' && longPressed) {
+          // The following click consumes it; this is only a stale-flag safety.
+          setTimeout(() => { suppressClick = false; longPressed = false; }, 400);
+        }
+      }, { passive:true }));
+      list.addEventListener('click', (e) => {
+        if (e.target.closest('#loadMore')) {
+          renderLimit += 60;
+          renderTracks();
+          hydrateCovers();
+          return;
+        }
+        if (suppressClick) { suppressClick = false; return; }
+        const row = e.target.closest('.track');
+        if (!row) return;
+        const id = row.dataset.id;
+        const actEl = e.target.closest('[data-act]');
+        const act = actEl && actEl.dataset.act;
+        if (act === 'fav') { pulseGlow(actEl); toggleFavorite(id); return; }
+        if (act === 'check') { toggleSelected(id); return; }
+        if (act === 'menu') { openWithGlow(actEl, () => openTrackMenu(id)); return; }
+        if (selectionMode) { toggleSelected(id); return; }
+        playById(id);
+      });
+    });
+
+    $('#playlistList').addEventListener('click', (e) => {
+      const menuBtn = e.target.closest('[data-plmenu]');
+      if (menuBtn) { openWithGlow(menuBtn, () => openPlaylistMenu(menuBtn.dataset.plmenu)); return; }
+      const card = e.target.closest('[data-pl]');
+      if (!card) return;
+      // Playlists are self-contained. Opening one stays inside this tab and
+      // shows only that playlist's name and songs.
+      openPlaylistDetail(card.dataset.pl);
+    });
+
+    $('#folderList').addEventListener('click', (e) => {
+      const menuBtn = e.target.closest('[data-foldmenu]');
+      if (menuBtn) { openWithGlow(menuBtn, () => openFolderMenu(menuBtn.dataset.foldmenu)); return; }
+      const card = e.target.closest('[data-folder]');
+      if (!card) return;
+      openFolder(card.dataset.folder);
+    });
+    $('#folderChildren').addEventListener('click', (e) => {
+      const menuBtn = e.target.closest('[data-foldmenu]');
+      if (menuBtn) { openWithGlow(menuBtn, () => openFolderMenu(menuBtn.dataset.foldmenu)); return; }
+      const card = e.target.closest('[data-folder]');
+      if (!card) return;
+      openFolder(card.dataset.folder);
+    });
+    $('#folderAddBtn').addEventListener('click', () => {
+      const path = view.indexOf('folder:') === 0 ? normFolderPath(view.slice(7)) : '';
+      const ids = folderIds(path);
+      if (ids.length) openPicker('add', ids);
+      else toast('No songs in this folder');
+    });
+    $('#folderMenuModal').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-foldact]');
+      if (!btn) return;
+      const path = folderMenuPath;
+      const ids = folderIds(path);
+      $('#folderMenuModal').classList.add('hidden');
+      if (!path) return;
+      if (btn.dataset.foldact === 'open') { openFolder(path); return; }
+      if (!ids.length) { toast('No songs in this folder'); return; }
+      if (btn.dataset.foldact === 'add') { openPicker('add', ids); return; }
+      if (btn.dataset.foldact === 'create') {
+        pulseGlow(btn);
+        openPlaylistModal(ids);
+        return;
+      }
+      if (btn.dataset.foldact === 'select') {
+        openFolder(path);
+        enterSelection(null);
+        ids.forEach((id) => selected.add(id));
+        renderTracks();
+        syncSelectionBar();
+        toast(ids.length + ' songs selected');
+      }
+    });
+
+    $('#miniPlay').addEventListener('click', togglePlay);
+    $('#miniNext').addEventListener('click', () => nextTrack());
+    $('#mini').addEventListener('click', (e) => { if (!e.target.closest('button')) openSheet(); });
+    $('#closePlayer').addEventListener('click', closeSheet);
+    $('#playBtn').addEventListener('click', togglePlay);
+    $('#nextBtn').addEventListener('click', () => nextTrack());
+    $('#prevBtn').addEventListener('click', prevTrack);
+    $('#shuffleBtn').addEventListener('click', toggleShuffle);
+    $('#repeatBtn').addEventListener('click', toggleRepeat);
+    $('#sheetFav').addEventListener('click', () => { if (currentTrack()) toggleFavorite(currentTrack().id); });
+    $('#sheetWallBtn').addEventListener('click', () => {
+      settings.autoWallpaper = true;
+      settings.wallpaper = '';
+      writeJson(LS.settings, settings);
+      applyBackdrop();
+      toast('Backdrop follows this song');
+    });
+    $('#queueStrip').addEventListener('click', (e) => {
+      const card = e.target.closest('[data-qindex]');
+      if (!card) return;
+      const i = Number(card.dataset.qindex);
+      if (i < 0 || i >= tracks.length) return;
+      // If this card is a manual "play next", consume it now so auto-advance
+      // does not jump back to the same song.
+      if (queuedNextId && tracks[i] && tracks[i].id === queuedNextId) queuedNextId = null;
+      playIndex(i, true);
+    });
+    // Swipe anywhere on the coverflow: right = previous, left = next. Real
+    // touch is handled with touch events (passive:false) because Android
+    // WebViews send pointercancel on horizontal drags, which killed the old
+    // pointer-only handler. Mouse / harness still use pointer events.
+    (function bindPlayerSwipe() {
+      const hero = $('.sheet-hero');
+      if (!hero) return;
+      let sx = 0, sy = 0, pointerActive = false, touchActive = false, swipedAt = 0;
+      function commit(dx, dy) {
+        if (Math.abs(dx) < 38 || Math.abs(dx) < Math.abs(dy)) return false;
+        // Time-bounded: a swipe with no following click can never swallow the
+        // user's next real tap on a card.
+        // Swipe right = previous, swipe left = next (matches the music player
+        // gesture the user expects).
+        swipedAt = Date.now();
+        if (dx > 0) prevTrack(); else nextTrack();
+        return true;
+      }
+      hero.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' || e.target.closest('input')) return;
+        sx = e.clientX; sy = e.clientY; pointerActive = true;
+      });
+      hero.addEventListener('pointerup', (e) => {
+        if (!pointerActive || e.pointerType === 'touch') return;
+        pointerActive = false;
+        commit(e.clientX - sx, e.clientY - sy);
+      });
+      hero.addEventListener('pointercancel', () => { pointerActive = false; });
+      hero.addEventListener('touchstart', (e) => {
+        if (e.target.closest('input') || !e.touches.length) return;
+        touchActive = true;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      }, { passive:true });
+      hero.addEventListener('touchmove', (e) => {
+        if (!touchActive || !e.touches.length) return;
+        const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) e.preventDefault();
+      }, { passive:false });
+      hero.addEventListener('touchend', (e) => {
+        if (!touchActive) return;
+        touchActive = false;
+        if (!e.changedTouches.length) return;
+        commit(e.changedTouches[0].clientX - sx, e.changedTouches[0].clientY - sy);
+      }, { passive:true });
+      hero.addEventListener('touchcancel', () => { touchActive = false; });
+      hero.addEventListener('click', (e) => {
+        if (Date.now() - swipedAt > 500) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+    })();
+    $('#seek').addEventListener('input', (e) => { seekToMs((Number(e.target.value) / 1000) * playbackDurationMs()); });
+    $('#volUp').addEventListener('click', () => adjustVolume(5));
+    $('#volDown').addEventListener('click', () => adjustVolume(-5));
+
+    // Lark-style side volume panel: hardware keys open it, and it can also be
+    // dragged directly with a finger. Top = 200%, bottom = 0%.
+    const volTrack = $('#volPanel .vol-track');
+    function volumeFromPointer(e) {
+      const r = volTrack.getBoundingClientRect();
+      if (!r.height) return;
+      const ratio = 1 - (e.clientY - r.top) / r.height;
+      settings.volume = Math.round(Math.max(0, Math.min(200, ratio * 200)) / 5) * 5;
+      applyVolume();
+      showVolumePanel();
+    }
+    volTrack.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (volTrack.setPointerCapture) volTrack.setPointerCapture(e.pointerId);
+      volumeFromPointer(e);
+    });
+    volTrack.addEventListener('pointermove', (e) => {
+      if (e.buttons || e.pointerType === 'touch') volumeFromPointer(e);
+    });
+    $('#addToPlaylistBtn').addEventListener('click', () => { if (currentTrack()) openPicker('add', [currentTrack().id]); });
+
+    $('#lyricsBtn').addEventListener('click', () => {
+      const t = currentTrack();
+      if (!t) return;
+      $('#lyricsTitle').textContent = t.title + ' — Lyrics';
+      $('#lyricsText').value = t.lyrics || '';
+      $('#lyricsModal').classList.remove('hidden');
+    });
+    $('#saveLyrics').addEventListener('click', () => {
+      const t = currentTrack();
+      if (!t) return;
+      t.lyrics = $('#lyricsText').value;
+      saveOverride(t);
+      $('#lyricsModal').classList.add('hidden');
+      toast('Lyrics saved');
+    });
+
+    $('#trackMenuModal').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-menu]');
+      if (!btn) return;
+      const t = byId.get(menuTrackId);
+      if (!t) return;
+      const act = btn.dataset.menu;
+      $('#trackMenuModal').classList.add('hidden');
+      if (act === 'next') queueTrackNext(t.id);
+      if (act === 'select') enterSelection(t.id);
+      if (act === 'playlist') openPicker('add', [t.id]);
+      if (act === 'remove') {
+        if (playlistDetailName === 'Favorites') {
+          t.favorite = false; saveOverride(t); renderAll(); toast('Removed from Favorites');
+        } else openPicker('remove', [t.id], view.indexOf('pl:') === 0 ? view.slice(3) : '');
+      }
+      if (act === 'rename') openRename(t.id);
+    });
+
+    $('#pickerList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-plname]');
+      if (!btn) return;
+      const name = btn.dataset.plname;
+      if (pickerMode === 'remove') removeIdsFromPlaylist(playlistTargetIds, name);
+      else addIdsToPlaylist(playlistTargetIds, name);
+      $('#playlistPickerModal').classList.add('hidden');
+      exitSelection();
+      toast(pickerMode === 'remove' ? 'Removed from ' + name : 'Added to ' + name);
+    });
+    $('#pickerCreate').addEventListener('click', pickerCreate);
+    $('#renameChangeImage').addEventListener('click', () => {
+      if (IS_ANDROID && typeof A.pickImage === 'function') A.pickImage();
+      else toast('Change image works in the Android app');
+    });
+    $('#renameResetImage').addEventListener('click', () => {
+      const t = byId.get(editTrackId);
+      if (!t) return;
+      t.cover = t.autoCover || defaultCover(t.id);
+      t.customCover = false;
+      $('#renamePreview').style.backgroundImage = cssUrl(t.cover);
+      saveOverride(t);
+      renderAll();
+      toast('Cover reset');
+    });
+    $('#renameSave').addEventListener('click', saveRename);
+
+    $('#playlistMenuModal').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-plact]');
+      if (!btn) return;
+      const name = playlistMenuName;
+      const act = btn.dataset.plact;
+      $('#playlistMenuModal').classList.add('hidden');
+      if (act === 'open') openPlaylistDetail(name);
+      if (act === 'add') {
+        pendingPlaylistTarget = name;
+        // Done must take the user back to this playlist, not leave them in Musics.
+        returnTabAfterCommit = 'playlists';
+        returnPlaylistAfterCommit = name;
+        view = 'all';
+        setTab('music');
+        enterSelection(null);
+        toast('Select songs to add to ' + name);
+      }
+      if (act === 'customize') openPlaylistCustom(name);
+      if (act === 'delete') {
+        playlists = playlists.filter((p) => p.name !== name);
+        tracks.forEach((t) => { t.playlists = t.playlists.filter((n) => n !== name); saveOverride(t); });
+        writeJson(LS.playlists, playlists);
+        renderAll();
+        toast('Playlist deleted');
+      }
+    });
+
+    $('#plColors').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-color]');
+      if (!b) return;
+      $$('#plColors .pl-color').forEach((x) => x.classList.toggle('active', x === b));
+      const pl = playlists.find((p) => p.name === editPlaylistName);
+      if (pl) paintPlaylistPreview({ name:pl.name, color:b.dataset.color, emoji:($('#plEmoji').value || '').trim(), cover:pl.cover });
+    });
+    $('#plChangeImage').addEventListener('click', () => {
+      if (IS_ANDROID && typeof A.pickImage === 'function') A.pickImage();
+      else toast('Change image works in the Android app');
+    });
+    $('#plResetImage').addEventListener('click', () => {
+      const pl = playlists.find((p) => p.name === editPlaylistName);
+      if (!pl) return;
+      pl.cover = '';
+      writeJson(LS.playlists, playlists);
+      paintPlaylistPreview({ name:pl.name, color:pl.color, emoji:pl.emoji, cover:'' });
+      renderPlaylists();
+      toast('Playlist cover reset');
+    });
+    $('#plSave').addEventListener('click', savePlaylistCustom);
+
+    $('#presets').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-preset]');
+      if (!b) return;
+      settings.preset = Number(b.dataset.preset);
+      settings.autoWallpaper = false;
+      settings.wallpaper = '';
+      writeJson(LS.settings, settings);
+      paintPresets(window.ROO7_PRESET_IMAGES || []);
+      applyBackdrop();
+      toast('ROO7 Preset ' + (settings.preset + 1));
+    });
+    $('#customWallBtn').addEventListener('click', () => {
+      if (!IS_ANDROID || typeof A.pickBackdropImage !== 'function') {
+        toast('Choose a backdrop on Android');
+        return;
+      }
+      pickingBackdrop = true;
+      A.pickBackdropImage();
+    });
+    $('#customCropBtn').addEventListener('click', () => {
+      if (settings.wallpaper) openCrop(settings.wallpaper);
+      else toast('Choose an image first');
+    });
+    $('#customWallClear').addEventListener('click', () => {
+      settings.wallpaper = '';
+      writeJson(LS.settings, settings);
+      applyBackdrop();
+      toast('Custom backdrop cleared');
+    });
+    $('#themeSeg').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-theme]');
+      if (!btn) return;
+      settings.theme = btn.dataset.theme === 'light' ? 'light' : 'dark';
+      writeJson(LS.settings, settings);
+      applyTheme();
+      toast(settings.theme === 'light' ? 'Light mode' : 'Dark mode');
+    });
+    $('#wallOpacity').addEventListener('input', (e) => {
+      settings.themeOpacity = Math.max(20, Math.min(100, Number(e.target.value) || 92));
+      writeJson(LS.settings, settings);
+      applyThemeOpacity();
+    });
+    // Crop sheet: drag to frame, pinch-slider to zoom.
+    const cropStage = $('#cropStage');
+    cropStage.addEventListener('pointerdown', (e) => {
+      if (!crop.iw) return;
+      cropDrag = { x:e.clientX, y:e.clientY, ox:crop.x, oy:crop.y };
+      try { cropStage.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+    cropStage.addEventListener('pointermove', (e) => {
+      if (!cropDrag) return;
+      crop.x = cropDrag.ox + (e.clientX - cropDrag.x);
+      crop.y = cropDrag.oy + (e.clientY - cropDrag.y);
+      layoutCrop();
+    });
+    ['pointerup', 'pointercancel'].forEach((ev) => cropStage.addEventListener(ev, () => { cropDrag = null; }));
+    $('#cropZoom').addEventListener('input', (e) => {
+      const next = Math.max(1, Number(e.target.value) / 100);
+      const ratio = next / Math.max(0.01, crop.zoom);
+      crop.x *= ratio;
+      crop.y *= ratio;
+      crop.zoom = next;
+      layoutCrop();
+    });
+    $('#cropSave').addEventListener('click', saveCrop);
+    $('#blurSlider').addEventListener('input', (e) => { settings.blur = Number(e.target.value); writeJson(LS.settings, settings); applyBackdrop(); });
+    $('#uiScaleSlider').addEventListener('input', (e) => {
+      settings.uiScale = Number(e.target.value);
+      if (!isFinite(settings.uiScale)) settings.uiScale = 100;
+      writeJson(LS.settings, settings);
+      applyUiScale();
+      const lbl = $('#uiScaleLabel');
+      if (lbl) lbl.textContent = settings.uiScale + '%';
+    });
+    $('#crossSlider').addEventListener('input', (e) => {
+      settings.crossfade = Number(e.target.value);
+      $('#crossLabel').textContent = settings.crossfade + ' seconds';
+      writeJson(LS.settings, settings);
+      // Phase 3: the fade-out length is owned by the native service, so apply
+      // it immediately without reloading the current track.
+      if (nativeActive() && nativeTrackLoaded) {
+        callA1('playbackCrossfade', Math.round(settings.crossfade * 1000), 0);
+      }
+    });
+    $('#autoWallToggle').addEventListener('click', () => {
+      settings.autoWallpaper = !settings.autoWallpaper;
+      if (settings.autoWallpaper) settings.wallpaper = '';
+      writeJson(LS.settings, settings);
+      applyBackdrop();
+      toast(settings.autoWallpaper ? 'Auto backdrop on' : 'Auto backdrop off');
+    });
+
+    audio.addEventListener('timeupdate', updateProgress, { passive:true });
+    audio.addEventListener('play', () => {
+      isPlaying = true;
+      const t = currentTrack();
+      if (t && countedFor !== t.id) { countedFor = t.id; t.playCount++; saveOverride(t); }
+      if (t) notifyMedia(t, true);
+      updatePlayerUI();
+    });
+    audio.addEventListener('pause', () => {
+      isPlaying = false;
+      flushPlayTime();
+      if (currentTrack()) notifyMedia(currentTrack(), false);
+      updatePlayerUI();
+    });
+    audio.addEventListener('ended', () => {
+      fadingOut = false;
+      if (repeatMode === 2) {
+        audio.currentTime = 0;
+        playAudio();
+        return;
+      }
+      nextTrack(true); // repeat-all wrapping is handled inside nextTrackIndex()
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushPlayTime();
+      else playClockAt = Date.now();
+    });
+    window.addEventListener('pagehide', flushPlayTime);
+  }
+
+  function openAbout() {
+    const info = jsonOr(callA('getAppInfo', '{}'), {});
+    $('#aboutVersion').textContent = info.version || '1.2.0';
+    $('#aboutPlatform').textContent = info.platform || 'ANDROID 11+';
+    $('#aboutModal').classList.remove('hidden');
+  }
+
+  function dismissSplash() {
+    const splash = $('#splash');
+    if (!splash) return;
+    splash.classList.add('done');
+    setTimeout(() => splash.remove(), 260);
+  }
+  // The splash must never trap the user even if one boot step throws.
+  window.addEventListener('error', dismissSplash);
+  window.addEventListener('unhandledrejection', dismissSplash);
+  document.addEventListener('DOMContentLoaded', async () => {
+    try {
+      bind();
+      await loadOverrides();
+      renderAll();
+      // Paint from the saved metadata first. Only a missing/stale library
+      // triggers MediaStore work, so opening the app stays fast every day.
+      const hadCache = loadCachedLibrary();
+      setTimeout(() => {
+        const shared = callA('getSharedAudioUri', '');
+        if (shared) openShared(shared);
+        const perm = jsonOr(callA('consumePermissionResult', ''), null);
+        if (perm && typeof perm.granted === 'boolean') {
+          if (perm.granted) scanLibrary(false);
+          else toast('Allow audio access in Settings to scan songs');
+          return;
+        }
+        const scannedAt = Number(localStorage.getItem(LS.libraryAt) || 0);
+        const stale = !hadCache || !scannedAt || Date.now() - scannedAt > 6 * 60 * 60 * 1000;
+        if (IS_ANDROID && callA('hasAudioPermission', false) && stale) scanLibrary(false);
+      }, 120);
+    } catch (err) {
+      console.error('Roo7 boot error', err);
+      toast('Roo7 could not finish loading — please send feedback');
+    } finally {
+      setTimeout(dismissSplash, 320);
+    }
+  });
+})();
+</script>
+</body>
+</html>
