@@ -1,5 +1,7 @@
 ﻿# Roo7 Liquid Player — Android
 
+[Download v1.2.0 APK](https://github.com/EL-ZOOZ-XR1/roo7-liquid-player-android/releases/tag/v1.2.0)
+
 Offline-first Android music player (WebView + native media service). Targets Android 11+.
 
 ## Build
@@ -24,5 +26,6 @@ APKs are written to pp/build/outputs/apk/.
 
 ## Notes
 
-- Signing keystore (elease-keystore.jks) is intentionally not committed.
+- Signing keystore (
+elease-keystore.jks) is intentionally not committed.
 - The generated pp/src/main/assets/public/index.html is a build artifact.
