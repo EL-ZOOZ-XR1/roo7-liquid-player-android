@@ -373,6 +373,19 @@ html[data-theme="light"] .preset span{text-shadow:0 1px 6px #000}
 html[data-theme="light"] .seg{background:rgba(20,18,28,.06);border-color:rgba(20,18,28,.12)}
 html[data-theme="light"] .seg button{color:rgba(20,18,28,.58)}
 html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1b1a22,#4a4854);color:#fff}
+/* UI size setting scales reading text only, never the whole layout. */
+.track-title{font-size:calc(13px * var(--uiscale,1))}
+.track-sub{font-size:calc(10.5px * var(--uiscale,1))}
+.mini-info div:first-child{font-size:calc(12px * var(--uiscale,1))}
+.mini-info div:last-child{font-size:calc(10px * var(--uiscale,1))}
+.wide-card h3{font-size:calc(13.5px * var(--uiscale,1))}
+.wide-card p{font-size:calc(10.5px * var(--uiscale,1))}
+.section-head h1{font-size:calc(23px * var(--uiscale,1))}
+.section-head p{font-size:calc(10.5px * var(--uiscale,1))}
+.setting-row h4{font-size:calc(12px * var(--uiscale,1))}
+.setting-row p{font-size:calc(10.5px * var(--uiscale,1))}
+.sheet-title.roo7-font{font-size:calc(20px * var(--uiscale,1))}
+.sheet-artist{font-size:calc(13px * var(--uiscale,1))}
 </style>
 </head>
 <body>
@@ -1004,7 +1017,7 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
       // After Android reopens or kills the app, the service has no player.
       // Sending "play" into an empty service used to do nothing at all; hand
       // it the current song again instead.
-      if (!nativeTrackLoaded) { playIndex(currentIndex, true); return; }
+      if (!nativeTrackLoaded) { playIndex(currentIndex, true, playbackMs()); return; }
       isPlaying = true;
       nativeAnchorAt = performance.now();
       document.body.classList.add('playing');
@@ -1305,7 +1318,6 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
   function applyUiScale() {
     const scale = Math.max(80, Math.min(130, Number(settings.uiScale) || 100)) / 100;
     document.documentElement.style.setProperty('--uiscale', String(scale));
-    document.body.style.zoom = (scale * 100) + '%';
     const slider = $('#uiScaleSlider');
     if (slider) slider.value = Math.round(scale * 100);
     const lbl = $('#uiScaleLabel');
@@ -1503,8 +1515,10 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
   }
   window.roo7MediaControl = function (action) {
     if (action === 'playpause' || action === 'play' || action === 'pause') {
-      if (action === 'pause') { if (isPlaying) pauseAudio(); }
-      else if (action === 'play') { if (!isPlaying && currentTrack()) playAudio(); }
+      // Always forward the command to native even if the cached JS flag is out
+      // of date; otherwise a stuck "playing" flag keeps the notification wrong.
+      if (action === 'pause') { if (currentTrack()) pauseAudio(); }
+      else if (action === 'play') { if (currentTrack()) playAudio(); }
       else togglePlay();
     } else if (action === 'next') nextTrack();
     else if (action === 'prev') prevTrack();
@@ -1533,7 +1547,13 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
       isPlaying = false;
       document.body.classList.remove('playing');
       updatePlayerUI();
-      if (currentIndex >= 0) playIndex(currentIndex, true);
+      // Hand the exact song back, at the exact position the service last had.
+      // Loading "currentIndex" blindly used to jump songs after Next; loading
+      // at 0 made notification Play restart the track from the beginning.
+      const resumeAt = Number(ev.position) || 0;
+      const match = ev.id ? tracks.findIndex((row) => row.id === ev.id) : currentIndex;
+      const idx = match >= 0 ? match : currentIndex;
+      if (idx >= 0) playIndex(idx, true, resumeAt);
       return;
     }
     if (nativePlaybackDisabled && ev.type !== 'error') return;
@@ -1829,6 +1849,10 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
 
   function visibleTracks() {
     let list = tracks.slice();
+    if (searchQuery) {
+      const q = normSearch(searchQuery);
+      list = list.filter((t) => normSearch(t.title).indexOf(q) >= 0 || normSearch(t.artist).indexOf(q) >= 0);
+    }
     // Picking songs for a playlist detail must show the whole library here,
     // not the (still empty) playlist we just created.
     if (addToDetailMode) return list;
@@ -1842,10 +1866,6 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
       // Direct songs only. Child folders are shown as cards above the list, so
       // opening "Music" never hides the artist folders inside it.
       list = list.filter((t) => trackFolderPath(t) === path);
-    }
-    if (searchQuery) {
-      const q = normSearch(searchQuery);
-      list = list.filter((t) => normSearch(t.title).startsWith(q));
     }
     return list;
   }
@@ -1992,8 +2012,10 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
     if (!box) return;
     if (!path) { box.innerHTML = ''; return; }
     const node = folderNode(path);
-    const kids = node ? Array.from(node.kids).map(folderNode).filter(Boolean)
+    let kids = node ? Array.from(node.kids).map(folderNode).filter(Boolean)
       .sort((a, b) => String(a.name).localeCompare(String(b.name))) : [];
+    const q = normSearch(searchQuery || '');
+    if (q) kids = kids.filter((f) => normSearch(f.name).indexOf(q) >= 0);
     if (!kids.length) { box.innerHTML = ''; return; }
     box.innerHTML = '<div class="folder-crumb">' + esc(path.replace(/\//g, ' / ')) + '</div>' +
       kids.map((f) =>
@@ -2008,7 +2030,9 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
 
   function renderFolders() {
     // Top level only (usually "Music"). Tapping it reveals the artist folders.
-    $('#folderList').innerHTML = folders.map((f) =>
+    const q = normSearch(searchQuery || '');
+    const list = q ? folders.filter((f) => normSearch(f.name).indexOf(q) >= 0) : folders;
+    $('#folderList').innerHTML = list.map((f) =>
       '<div class="wide-card" data-folder="' + esc(f.path) + '">' +
         '<span class="art" data-icon="folder"></span>' +
         '<span class="grow"><h3>' + esc(f.name) + '</h3><p>' + f.ids.length + ' song' + (f.ids.length === 1 ? '' : 's') + '</p></span>' +
@@ -2070,10 +2094,27 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
     renderTracks();
   }
 
+  function updateSearchPlaceholder() {
+    const input = $('#searchInput');
+    if (!input) return;
+    let label = 'song titles';
+    if (addToDetailMode) label = 'songs to add';
+    else if (playlistDetailName) label = 'songs in this playlist';
+    else if (tab === 'playlists') label = 'playlists';
+    else if (view && view.indexOf('folder:') === 0) label = 'folders and songs';
+    else if (tab === 'folders') label = 'folders';
+    input.placeholder = 'Search ' + label + '…';
+  }
+
   function setTab(next) {
+    // A query belongs to the place it was typed in; switching places starts clean.
+    if (next !== tab && searchQuery) {
+      searchQuery = '';
+      const input = $('#searchInput');
+      if (input) input.value = '';
+    }
     // Leaving Playlists closes the playlist detail, so Musics always starts
     // from All songs instead of inheriting a playlist filter.
-    if (next === 'music' && view.indexOf('folder:') === 0) view = 'all';
     if (next !== 'playlists' && playlistDetailName) {
       addToDetailMode = false;
       playlistDetailName = '';
@@ -2084,6 +2125,8 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
     // Never leave a half-finished selection (and its ticks) behind.
     if (selectionMode && next !== tab) exitSelection();
     tab = next;
+    const searchWrap = $('#searchWrap');
+    if (searchWrap) searchWrap.classList.toggle('hidden', tab === 'settings');
     updateSearchPlaceholder();
     ['music','playlists','folders','settings'].forEach((name) => {
       $('#tab' + name.charAt(0).toUpperCase() + name.slice(1)).classList.toggle('hidden', name !== tab);
@@ -2113,8 +2156,9 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
     }, 165);
   }
 
-  function playIndex(index, auto) {
+  function playIndex(index, auto, resumeMs) {
     if (index < 0 || index >= tracks.length) return;
+    const resume = Math.max(0, Number(resumeMs) || 0);
     if (!queueIndices.length) capturePlaybackScope();
     if (!queueIndices.length && currentIndex >= 0) queueIndices = [currentIndex];
     const prevIndex = currentIndex;
@@ -2130,14 +2174,14 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
     if (nativeActive()) {
       // Hand the service metadata + MediaStore ID only. It resolves the cover,
       // opens the content:// URI itself and owns the MediaPlayer from here on.
-      anchorNativeClock(0);
+      anchorNativeClock(resume);
       nativeDuration = parseDurationMs(t.duration);
       nativeLevels = null;
       nativeTrackLoaded = true;
       callA1('playbackLoad', JSON.stringify({
         id:t.id, title:t.title, artist:t.artist, albumId:t.albumId || 0,
         mediaId:t.mediaId || 0, uri:t.url, favorite:!!t.favorite,
-        playing:start, position:0, duration:nativeDuration,
+        playing:start, position:resume, duration:nativeDuration,
         volume:settings.volume ?? 100, eq:settings.eq,
         fadeIn:Math.round(fadeInSeconds() * 1000),
         fadeOut:Math.round(fadeOutSeconds() * 1000),
@@ -2513,6 +2557,7 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
     addToDetailMode = true;
     renderLimit = 60;
     enterSelection(null);
+    updateSearchPlaceholder();
     toast('Tick songs to add to ' + name);
   }
 
@@ -2546,6 +2591,7 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
     clearTickMarks();
     renderTracks();
     syncSelectionBar();
+    updateSearchPlaceholder();
   }
   // A tick belongs to the list the user is actually looking at. Searching both
   // lists used to paint playlist ticks onto the hidden Musics rows, which made
@@ -2904,6 +2950,9 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
     $$('#navTabs button').forEach((b) => b.addEventListener('click', () => {
       // Tapping the Playlists tab itself always returns to the playlist list.
       if (b.dataset.tab === 'playlists' && tab === 'playlists') closePlaylistDetail();
+      // Tapping the Music tab is an explicit exit from a folder/playlist view.
+      // openFolder() also switches to Music internally, so only do it here.
+      if (b.dataset.tab === 'music') { view = 'all'; playlistDetailName = ''; }
       setTab(b.dataset.tab);
     }));
     $('#navSelect').addEventListener('click', (e) => {
@@ -2933,25 +2982,13 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
         else openPicker('add', Array.from(selected));
       }
     });
-    function updateSearchPlaceholder() {
-      const input = $('#searchInput');
-      if (!input) return;
-      let label = 'song titles';
-      if (tab === 'playlists' && !playlistDetailName) label = 'playlists';
-      else if (playlistDetailName) label = 'songs in this playlist';
-      else if (view && view.indexOf('folder:') === 0) label = 'folders and songs';
-      else if (tab === 'folders') label = 'folders';
-      input.placeholder = 'Search ' + label + '…';
-    }
     $('#searchToggle').addEventListener('click', () => {
+      if (tab === 'settings') return;
       const w = $('#searchWrap');
       w.classList.toggle('hidden');
       updateSearchPlaceholder();
       if (!w.classList.contains('hidden')) $('#searchInput').focus();
     });
-    // Keep the placeholder in sync when the view changes.
-    const _origSetTab = setTab;
-    // (placeholder is refreshed on toggle; also refresh on tab/view switches below)
     let searchTimer = null;
     $('#searchInput').addEventListener('input', (e) => {
       clearTimeout(searchTimer);
@@ -2960,7 +2997,8 @@ html[data-theme="light"] .seg button.active{background:linear-gradient(120deg,#1
         searchQuery = value;
         renderLimit = 60;
         if (tab === 'playlists') renderPlaylists();
-        else renderTracks();
+        if (tab === 'folders') renderFolders();
+        renderTracks();
         hydrateCovers();
       }, 180);
     });

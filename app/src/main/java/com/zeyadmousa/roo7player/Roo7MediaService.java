@@ -250,9 +250,12 @@ public class Roo7MediaService extends Service {
         mediaSession.setSessionActivity(openAppPendingIntent());
         mediaSession.setMediaButtonReceiver(mediaButtonPendingIntent());
         mediaSession.setCallback(new MediaSession.Callback() {
-            @Override public void onPlay() { control("play"); }
-            @Override public void onPause() { control("pause"); }
-            @Override public void onPlayFromMediaId(String mediaId, android.os.Bundle extras) { control("play"); }
+            // The WebView owns the queue and the play/pause flag. Routing these
+            // through it keeps the notification, lock screen and app on one
+            // state, instead of toggling a stale native flag and restarting.
+            @Override public void onPlay() { Roo7Bridge.sendControl("play"); }
+            @Override public void onPause() { Roo7Bridge.sendControl("pause"); }
+            @Override public void onPlayFromMediaId(String mediaId, android.os.Bundle extras) { Roo7Bridge.sendControl("play"); }
             @Override public void onSkipToNext() { control("next"); }
             @Override public void onSkipToPrevious() { control("prev"); }
             @Override public void onSeekTo(long pos) { control("seek:" + Math.max(0, pos)); }
@@ -319,7 +322,9 @@ public class Roo7MediaService extends Service {
         }
         if ("play".equals(action)) { startPlayback(); return; }
         if ("pause".equals(action)) { pausePlayback(); return; }
-        if ("playpause".equals(action)) { togglePlayback(); return; }
+        // The notification's Play/Pause button must follow the app's own flag;
+        // a native-only toggle used to resume from 0 when the two disagreed.
+        if ("playpause".equals(action)) { Roo7Bridge.sendControl("playpause"); return; }
         // Only the WebView knows the captured playlist / folder / shuffle scope,
         // Favorites and the close-stack, so those keep the existing bridge.
         if ("close".equals(action)) {
@@ -353,7 +358,9 @@ public class Roo7MediaService extends Service {
             // The process was reclaimed while Roo7 sat in the background: the
             // service owns no player, so a "play" would be silently ignored.
             // Ask the WebView to hand the current song over again.
-            sendEvent("{\"type\":\"reload\",\"id\":\"" + safe(trackKey) + "\"}");
+            sendEvent("{\"type\":\"reload\",\"id\":\"" + safe(trackKey) +
+                "\",\"position\":" + Math.max(0, position) +
+                ",\"duration\":" + Math.max(0, duration) + "}");
             return;
         }
         if (!prepared) { pendingPlay = true; return; }
@@ -381,6 +388,9 @@ public class Roo7MediaService extends Service {
         playRequested = false;
         endFadeStarted = false;
         if (player != null && prepared) {
+            // Freeze the exact MediaPlayer clock so the lock-screen counter
+            // settles on the real position instead of an old 240 ms tick.
+            try { position = Math.max(0, player.getCurrentPosition()); } catch (Throwable ignored) {}
             try { player.pause(); } catch (Throwable ignored) {}
             rampVolume(1f, 0.12f, rampOutMs);
         }
@@ -388,10 +398,6 @@ public class Roo7MediaService extends Service {
         updatePlaybackState();
         safeRefresh();
         sendState("state");
-    }
-
-    private void togglePlayback() {
-        if (playing) pausePlayback(); else startPlayback();
     }
 
     private void rampVolume(final float from, final float to, final int ms) {
